@@ -20,10 +20,10 @@ drops in and auto-upgrades it.
   separable hypothesis bundles each refine into `IdentifiabilityAssumptions`. The factor
   bridge derives the multiplicative/monotone/unit slices `t ↦ t^(αᵢ)` via `NNReal.mul_rpow`,
   `NNReal.one_rpow`, `NNReal.rpow_le_rpow`.
-* `Anchored` / `Normalized` — the budget-1 gauge fixing: `Λ k` is the canonical representative
-  of its own `≈Λ` fiber (Wave16 `lambda_normalization_invariant`: rescalings of geometric-mean
-  budget `1` leave `Λ` fixed). Strict `=` is recoverable from `≈Λ` only under this anchoring
-  (see `TheoremU.lambda_equiv_to_eq_of_anchored`).
+* `Anchored Φ` and `Normalized Φ` both mean `Φ = Λ k`. Two such equalities imply
+  equality of the aggregators (see `lambda_equiv_to_eq_of_anchored`). The separate
+  Wave16 lemma `lambda_normalization_invariant` shows that rescalings of geometric-mean
+  budget `1` leave `Λ` fixed.
 
 ## OPEN obligation (NOT proven; bounty intake)
 * `Conjecture1_LambdaUnique` — the UNCONDITIONAL statement "any two A1–A5 aggregators agree".
@@ -142,9 +142,8 @@ noncomputable def factorAssumptions_to_IA {k : ℕ} {Φ : Aggregator k}
     leave it invariant), so this is the canonical representative of the fiber. -/
 def Normalized {k : ℕ} (Φ : Aggregator k) : Prop := Φ = Λ k
 
-/-- **`Anchored`** — synonym of `Normalized`: `Φ` is anchored to the canonical Λ gauge.
-    Strict equality is recoverable from `≈Λ` only under this predicate
-    (`TheoremU.lambda_equiv_to_eq_of_anchored`). -/
+/-- Synonym of `Normalized`. An anchor is a hypothesis of equality to `Λ k`.
+    The corollary `lambda_equiv_to_eq_of_anchored` composes two such equalities. -/
 def Anchored {k : ℕ} (Φ : Aggregator k) : Prop := Normalized Φ
 
 /-! ## Conjecture 1 (OPEN — bounty intake shape) -/

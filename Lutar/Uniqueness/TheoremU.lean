@@ -20,8 +20,8 @@ introduces NO new `axiom` token and contains no proof placeholder.
 * `TheoremU_LambdaUnique` — **Theorem U**: any two IA-solutions are `≈Λ`-equivalent. Proved by
   reduction: both equal `Λ k`, hence share the audit invariant.
 * `TheoremU_LambdaUnique_eq` — the same conclusion strengthened to strict `=`.
-* `lambda_equiv_to_eq_of_anchored` — the gauge-upgrade: `≈Λ` strengthens to `=` once both
-  aggregators are `Anchored` to the canonical Λ gauge.
+* `lambda_equiv_to_eq_of_anchored` — two anchored aggregators are equal because both equal
+  `Λ k` by definition. The proof uses only the two anchor hypotheses.
 
 ## Honesty / scope
 - Theorem U is **CONDITIONAL** on the identifiability assumptions (existence + separability +
@@ -79,10 +79,10 @@ theorem TheoremU_LambdaUnique_eq {k : ℕ} (Φ Ψ : Aggregator k)
     Φ = Ψ :=
   (identifiability_forces_lambda Φ iaΦ).trans (identifiability_forces_lambda Ψ iaΨ).symm
 
-/-- **Gauge upgrade.** Strict `=` is recoverable from `≈Λ` once both aggregators are
-    `Anchored` to the canonical Λ gauge (the budget-1 normalization that pins the fiber
-    representative). Without anchoring, `≈Λ` is strictly coarser than `=`
-    (`lambdaEquiv_nondegenerate`). -/
+/-- **Equality of anchored aggregators.** Unfolding `Anchored` and `Normalized` gives
+    `hΦ : Φ = Λ k` and `hΨ : Ψ = Λ k`. Transitivity with the second equality reversed
+    gives `Φ = Ψ`. The single-probe equivalence hypothesis `_h` remains in the statement
+    for compatibility and is unused in the proof. -/
 theorem lambda_equiv_to_eq_of_anchored {k : ℕ} {Φ Ψ : Aggregator k}
     (_h : LambdaEquiv Φ Ψ) (hΦ : Anchored Φ) (hΨ : Anchored Ψ) : Φ = Ψ :=
   hΦ.trans hΨ.symm
