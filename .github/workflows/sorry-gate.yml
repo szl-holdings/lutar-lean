@@ -22,7 +22,11 @@ jobs:
       # The one pin: the gate and scoreboard.py both read it (SORRIES.md states it).
       # 2026-12-04: 51 -> 55 disclosed bump for the Lutar/Knot/Bracket.lean
       # frontier scaffold (4 tracked sorries, NOT in lake build; SORRIES.md log).
-      SORRY_BASELINE: "55"
+      # 2026-12-04: 55 -> 52 ratchet DOWN (LAP 62): Lutar/Knot/Bracket.lean
+      # retires 3 of its 4 tracked sorries (canonicalize, canonicalize_sound,
+      # and kink_R1 restated honestly over canonicalize and PROVED by kernel
+      # computation); bracket_addCircle remains tracked (SORRIES.md log).
+      SORRY_BASELINE: "52"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
