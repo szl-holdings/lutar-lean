@@ -26,7 +26,12 @@ jobs:
       # retires 3 of its 4 tracked sorries (canonicalize, canonicalize_sound,
       # and kink_R1 restated honestly over canonicalize and PROVED by kernel
       # computation); bracket_addCircle remains tracked (SORRIES.md log).
-      SORRY_BASELINE: "52"
+      # 2026-12-04: 52 -> 51 ratchet DOWN (LAP 63): Lutar/Knot/Bracket.lean
+      # retires its LAST tracked sorry: bracket_addCircle is DELETED and
+      # replaced by bracket_addCircle_eval, PROVED in evaluation form under
+      # the honest side condition a * ainv = 1 (the raw monomial-bag statement
+      # was not honest; the module is now SORRY-FREE; SORRIES.md log).
+      SORRY_BASELINE: "51"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
