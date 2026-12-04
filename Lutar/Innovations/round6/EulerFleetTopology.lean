@@ -41,7 +41,7 @@ theorem euler_fleet_invariant (g : FleetGraph)
 def fleetTopologyHealthy (g : FleetGraph) : Bool :=
   eulerCharacteristic g == 2
 
-/-- Example: 5-node complete fleet K5 minus 2 edges + 7 faces is healthy. -/
+/- Example: 5-node complete fleet K5 minus 2 edges + 7 faces is healthy. -/
 #eval fleetTopologyHealthy ⟨5, 10, 7⟩   -- chi = 5 - 10 + 7 = 2, healthy
 #eval fleetTopologyHealthy ⟨4, 4, 3⟩    -- chi = 4 - 4 + 3 = 3, ALERT
 

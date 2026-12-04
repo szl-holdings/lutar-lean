@@ -1,3 +1,7 @@
+import Mathlib
+import Mathlib.Order.Interval.Set.Defs
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
 -- Lutar/Innovations/round5/HermesMoranIFS.lean
 -- HERMES-MORAN-IFS: Hausdorff dimension of IFS attractor via Moran equation
 -- Source: P.A.P. Moran, Math. Proc. Cambridge Phil. Soc. 42:15-23, 1946.

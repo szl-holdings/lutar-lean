@@ -45,7 +45,7 @@ creating a contradiction with g: ℕ → ℕ being a well-defined function.
 -/
 
 -- The answer
-def r_opt : ℝ := 1/2
+noncomputable def r_opt : ℝ := 1/2
 
 -- Main statement: r = 1/2 is the supremum
 theorem putnam_B6_correct :
