@@ -20,7 +20,9 @@ jobs:
       # lean_numbers.py accounting). The UNVERIFIED proposals/ scratch mirror is
       # excluded but reported (EXCLUDED_PROPOSALS_SORRIES) so nothing is hidden.
       # The one pin: the gate and scoreboard.py both read it (SORRIES.md states it).
-      SORRY_BASELINE: "51"
+      # 2026-12-04: 51 -> 55 disclosed bump for the Lutar/Knot/Bracket.lean
+      # frontier scaffold (4 tracked sorries, NOT in lake build; SORRIES.md log).
+      SORRY_BASELINE: "55"
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
