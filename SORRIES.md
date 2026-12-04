@@ -2,14 +2,42 @@
 
 _Updated 2026-12-04 UTC_
 
-- Open `sorry` in the compiled corpus (comment-stripped): **52**
-- Pinned baseline: **52** (no-increase gate)
+- Open `sorry` in the compiled corpus (comment-stripped): **51**
+- Pinned baseline: **51** (no-increase gate)
 - Target: **0** (sorry-free)
 - Excluded `proposals/` scratch mirror (UNVERIFIED, not in `lake build`): **3** — disclosed, not gated (see proposals/INDEX.md)
 
 CI (`sorry-gate`) rejects any change that increases the COMPILED-corpus count above the pinned baseline. The `proposals/` mirror holds LLM candidate proofs staged for PhD review; its sorries are reported here but excluded from the gate because they duplicate corpus originals already inside the baseline.
 
 ## Baseline change log
+
+- **52 → 51** (2026-12-04, [#410](https://github.com/szl-holdings/lutar-lean/pull/410) update, branch under review):
+  `Lutar/Knot/Bracket.lean` (FRONTIER SCAFFOLD - NOT imported by `Lutar.lean`,
+  NOT in `lake build`, so no compiled-corpus behavior change) retires its
+  LAST tracked sorry: `sorry_bracket_addCircle` is DELETED, not kept, and
+  replaced by `bracket_addCircle_eval`, PROVED in evaluation form:
+  for a diagram whose smoothings all have at least one loop,
+  `evalSLP (bracket (addCircle D)) a ainv
+  = evalSLP delta a ainv * evalSLP (bracket D) a ainv`
+  under the honest side condition `a * ainv = 1`. The LAP 61 raw
+  monomial-bag statement was NOT honest (polynomial multiplication
+  permutes the bag), so it is replaced rather than proved; the side
+  condition is honest too: without it `A^e * A^(-e)` can evaluate away
+  from 1 and the interchange argument is false. The proof builds the
+  multiplicative half of the state-sum interchange machinery:
+  `evalMono_mul` (monomial multiplication is evaluation-multiplicative,
+  four exponent sign cases, with the Nat bridges out of `Int`
+  constructor equations made by a defeq coercion restatement +
+  `Int.negSucc_eq` + `omega`, since `omega` treats raw `Int.ofNat` /
+  `Int.negSucc` atoms as opaque), `pmul_eval`, `shift_eval`,
+  `evalSLP_bracket_sum`, and `term_addCircle_eval`; only core Int ring
+  lemmas (`Int.mul_assoc`, `Int.mul_comm`, `Int.mul_left_comm`,
+  `Int.add_mul`, `Int.negSucc_eq`), no Mathlib. The module is now
+  SORRY-FREE. Machine-checked standalone with Lean 4.34.1 (device
+  harness receipt: exit 0, ZERO sorry warnings, `#print axioms` shows
+  propext/Quot.sound only, no sorryAx anywhere in the module). Zero
+  edits to files outside `Lutar/Knot/Bracket.lean`; the `lake build`
+  target set is unchanged.
 
 - **55 → 52** (2026-12-04, [#410](https://github.com/szl-holdings/lutar-lean/pull/410) update, branch under review):
   `Lutar/Knot/Bracket.lean` (FRONTIER SCAFFOLD - NOT imported by `Lutar.lean`,
