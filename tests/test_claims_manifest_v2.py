@@ -7,11 +7,8 @@ from __future__ import annotations
 
 import copy
 import json
-from pathlib import Path
-
-import pytest
-
 import sys
+from pathlib import Path
 
 import pytest
 
