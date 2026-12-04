@@ -1,0 +1,11 @@
+{
+  "schema": "szl.lutar.mathlib-index/v1",
+  "revision": "mathlib4@demo-fixtures-only-not-real-mathlib",
+  "generated_by": "hand-built test fixture, 2026-12-04; NOT a Mathlib export",
+  "coverage_note": "three synthetic entries; zero coverage of real Mathlib",
+  "entries": [
+    {"name": "Real.sqrt_nonneg", "signature": "sqrt_nonneg : x >= 0 -> sqrt x >= 0"},
+    {"name": "List.map_eq_map", "signature": "List.map f = List.map f"},
+    {"name": "Quot.sound", "signature": "Quot.sound : a ~ b -> Quot.mk f a = Quot.mk f b"}
+  ]
+}
