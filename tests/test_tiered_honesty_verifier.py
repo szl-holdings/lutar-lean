@@ -6,11 +6,8 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
-
-import pytest
-
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -19,6 +16,19 @@ sys.path.insert(0, str(ROOT))
 
 from tools import tiered_honesty_verifier  # noqa: E402
 FIXTURES = ROOT / "tests" / "fixtures" / "verification_preset"
+
+# Sorry-bearing fixture content is written to a temporary file at test time
+# instead of living as a repo-tracked .lean fixture: the estate-wide
+# sorry-no-increase gate and the pinned estate benchmark corpus count literal
+# sorries across every .lean file in the repository, and a tracked fixture
+# would raise the sorry baseline and drift the pinned corpus sha.
+HIDDEN_SORRY_LEAN = '''/- Text-level fixture: one real `sorry` on a proof line, one control `sorry`
+   inside a string (a known text-classifier false positive, documented by the
+   detection_limits in the inventory receipt). -/
+theorem fixture_real_sorry : True := by sorry
+
+def fixture_comment_control : String := "the word sorry inside a string is not a proof sorry"
+'''
 
 LAKEFILE = """import Lake
 open Lake DSL
@@ -115,10 +125,10 @@ def test_malformed_manifest_fails_closed(tmp_path):
         tiered_honesty_verifier.build_inventory(root, ["Lutar/**/*.lean"])
 
 
-def test_fixture_hidden_sorry_documented_false_positives():
-    receipt = tiered_honesty_verifier.classify_module(
-        FIXTURES / "hidden_sorry.lean", FIXTURES.parent.parent, []
-    )
+def test_fixture_hidden_sorry_documented_false_positives(tmp_path):
+    fixture = tmp_path / "hidden_sorry.lean"
+    fixture.write_text(HIDDEN_SORRY_LEAN, encoding="utf-8")
+    receipt = tiered_honesty_verifier.classify_module(fixture, tmp_path, [])
     # one REAL sorry plus two documented text-classifier false positives
     # (the word inside a block comment and inside a string literal)
     assert receipt["sorry_count_textual"] == 3

@@ -16,7 +16,9 @@ PutnamBench-equivalent certification. A PASS here means exactly: the offline
 checks above ran and held on this tree. Kernel truth for the locked-8 stays
 with the lake-build Locked-8 axiom guard; a full kernel pass/fail requires
 the Lean CI jobs. The negative-fixture self-tests under
-tests/fixtures/verification_preset prove the underlying checkers catch hidden
+tests/fixtures/verification_preset (plus the sorry-bearing case written to a
+temporary file by tests/test_tiered_honesty_verifier.py, so the repo-wide
+sorry baseline stays untouched) prove the underlying checkers catch hidden
 sorries, undeclared axioms, native_decide, and toolchain-pin drift on
 controlled inputs; they do not prove anything about the real corpus.
 """
