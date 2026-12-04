@@ -118,3 +118,11 @@ lean_lib «WitnessQuorumShowcase» where
   -- Core-only EXPERIMENTAL results outside the locked Lutar/ baseline.
   roots := #[`Showcase.WitnessQuorum.ReceiptHistory, `Showcase.WitnessQuorum.HonestOverlap,
              `Showcase.WitnessQuorum.BoundaryChecks]
+
+-- AIMM LIP interconnect (experimental, additive): root-level module outside
+-- `Lutar/`, not counted by `lean_numbers.py`; does not touch the Doctrine-v11
+-- baseline. Source: Golkar/Kovalic/Ho, AI Mindmeld: A Latent Interconnect
+-- Protocol (2026), arXiv:2610.30215. Kimi advisory AIMM-ABSORB-EXEC-20261204.
+@[default_target]
+lean_lib «LipInterconnect» where
+  roots := #[`LipInterconnect]
