@@ -123,7 +123,40 @@ lemma ratio_limit_at_zero :
     Filter.Tendsto (fun x => Real.sin x / (x * (Real.pi - x)))
       (nhdsWithin 0 (Set.Ioi 0))
       (nhds a_val) := by
-  sorry -- sorry_p_A2_limit: standard L'Hôpital via Real.tendsto_sin_div_nhds
+  have h_sin :
+      Filter.Tendsto (fun x : ℝ => Real.sin x / x)
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) :=
+    Real.tendsto_sin_div_nhdsNE_zero.mono_left (nhdsGT_le_nhdsNE 0)
+  have h_den :
+      Filter.Tendsto (fun x : ℝ => 1 / (Real.pi - x))
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 / Real.pi)) := by
+    have h_sub :
+        Filter.Tendsto (fun x : ℝ => Real.pi - x)
+          (nhdsWithin 0 (Set.Ioi 0)) (nhds Real.pi) :=
+      (continuousAt_const.sub continuousAt_id).tendsto.mono_left nhdsWithin_le_nhds
+    have h_one :
+        Filter.Tendsto (fun _ : ℝ => (1 : ℝ))
+          (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) :=
+      tendsto_const_nhds
+    simpa [one_div] using h_one.div h_sub Real.pi_ne_zero
+  have h_prod :
+      Filter.Tendsto
+        (fun x : ℝ => (Real.sin x / x) * (1 / (Real.pi - x)))
+        (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 / Real.pi)) := by
+    simpa using h_sin.mul h_den
+  have h_pi :
+      ∀ᶠ x : ℝ in nhdsWithin 0 (Set.Ioi 0), x ≠ Real.pi :=
+    (eventually_ne_nhds (show (0 : ℝ) ≠ Real.pi by exact ne_of_gt Real.pi_pos))
+      .filter_mono nhdsWithin_le_nhds
+  have h_eq :
+      (fun x : ℝ => Real.sin x / (x * (Real.pi - x))) =ᶠ[
+        nhdsWithin 0 (Set.Ioi 0)]
+      (fun x : ℝ => (Real.sin x / x) * (1 / (Real.pi - x))) := by
+    filter_upwards [self_mem_nhdsWithin, h_pi] with x hx hxp
+    have hx0 : x ≠ 0 := ne_of_gt hx
+    have hpi_x : Real.pi - x ≠ 0 := sub_ne_zero.mpr hxp.symm
+    field_simp [hx0, hpi_x]
+  simpa [a_val] using h_prod.congr' h_eq
 
 /-!
 ## Summary
