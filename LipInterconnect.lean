@@ -80,8 +80,7 @@ theorem norm_lipMix (h delta : E) (α : ℝ)
 
 theorem mixDir_zero (h delta : E) (hu : (1 - 0) • h + 0 • delta ≠ 0)
     (hh : h ≠ 0) : mixDir h delta 0 hu = dir h hh := by
-  rw [mixDir, dir]
-  simp only [sub_zero, one_smul, zero_smul, add_zero]
+  simp only [mixDir, dir, sub_zero, one_smul, zero_smul, add_zero]
 
 /-- Endpoint identity at `alpha = 0`: the injection returns the untouched slot.
 Stated as a separate lemma per advisory (do not read it off the definition). -/
@@ -101,7 +100,7 @@ unfolding.
 -/
 
 /-- A connector registry: the set of active connector slot names. -/
-def ConnectorRegistry := Set String
+abbrev ConnectorRegistry := Set String
 
 theorem registry_union_comm (r s : ConnectorRegistry) :
     r ∪ s = s ∪ r :=
@@ -113,7 +112,9 @@ theorem registry_union_assoc (r s t : ConnectorRegistry) :
 
 theorem registry_union_idem (r : ConnectorRegistry) :
     r ∪ r = r :=
-  Set.union_idem r
+  by
+    ext x
+    simp
 
 /-! ## Interpretation fidelity (UNPROVEN TRACKED CONJECTURE)
 
