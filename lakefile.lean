@@ -88,6 +88,19 @@ lean_lib «CredoVerdictShowcase» where
   srcDir := "Showcase/Frontier"
   roots := #[`CredoVerdictWitness]
 
+-- TensorLean PTX-range absorption (Showcase/GpuKernelLean/): the explicit
+-- special-register range-table pattern and the fail-closed frontend
+-- principle from TensorLean (Apache-2.0, github.com/TensorLean/TensorLean,
+-- arXiv:2612.05654). EXPERIMENTAL, additive; Mathlib-free, core Lean only;
+-- kernel-checked, zero sorry; PATTERN ABSORPTION, not a port and not a
+-- PTX semantics (no kernel-verification claim). Lives outside Lutar/ so
+-- it is NOT counted by .github/scripts/lean_numbers.py and does not touch
+-- the locked Doctrine-v11 baseline. Built by lake build (default).
+@[default_target]
+lean_lib «GpuKernelShowcase» where
+  srcDir := "Showcase/GpuKernelLean"
+  roots := #[`GpuKernelShowcase]
+
 lean_exe «check» where
   root := `Main
 
