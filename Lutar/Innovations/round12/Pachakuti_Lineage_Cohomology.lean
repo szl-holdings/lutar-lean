@@ -85,7 +85,7 @@ def zerothCocycles (L : LineageComplex) : Submodule ℤ (L.C 0) :=
   LinearMap.ker (L.d 0)
 
 /-- `H⁰` of the lineage complex. With no degree `−1`, this is exactly `ker d⁰`. -/
-def H0 (L : LineageComplex) : Type := zerothCocycles L
+abbrev H0 (L : LineageComplex) : Type := zerothCocycles L
 
 /-- **Doctrine consistency** (model-level predicate): no inherited obligation persists un-discharged
 as a non-trivial *global* class. Concretely: every degree-0 cocycle is zero — every globally-coherent

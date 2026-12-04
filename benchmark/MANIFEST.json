@@ -4,11 +4,11 @@
   "sorry_gate": "SORRIES.md pinned baseline 51 (no-increase)",
   "theorem_u": "szl-lake anchor: REAL-conditional; Conjecture 1 OPEN, machine-checked FALSE"
  },
- "corpus_rows": 146,
- "corpus_sha256": "7f8d2c9f78e6980367abf8702011ca6dd3948b005bf3657dc670434cd6de798c",
+ "corpus_rows": 145,
+ "corpus_sha256": "239ee233d4492aeea7de301636a9be2914569f5f1d4067918481337d7a82fe45",
  "counts": {
   "locked8": 24,
-  "putnam": 66,
+  "putnam": 65,
   "sorry_open": 50,
   "theorem_u": 6
  },
