@@ -119,6 +119,20 @@ lean_lib «WitnessQuorumShowcase» where
   roots := #[`Showcase.WitnessQuorum.ReceiptHistory, `Showcase.WitnessQuorum.HonestOverlap,
              `Showcase.WitnessQuorum.BoundaryChecks]
 
+@[default_target]
+lean_lib «MindmeldInterconnect» where
+  -- AI-Mindmeld (Latent Interconnect Protocol) absorption, OUROBOROS:
+  -- Lean 4 + Mathlib formalization of the interp_v1 write rule
+  -- (MindmeldInterconnect.lean). EXPERIMENTAL, additive; sorry-free,
+  -- Mathlib-backed (house precedent: LedgerIdentities / DiscoveryWitness).
+  -- Formalizes the UNCLAMPED real semantics: norm preservation under
+  -- m != 0, alpha = 0 identity, h = 0 zero, delta = 0 with alpha < 1.
+  -- Not affiliated with Polymathic AI; upstream cited by commit in the
+  -- module header. Lives outside Lutar/ so it is NOT counted by
+  -- .github/scripts/lean_numbers.py and does not touch the locked
+  -- Doctrine-v11 baseline. Built by `lake build` (default).
+  roots := #[`MindmeldInterconnect]
+
 -- AIMM LIP interconnect (experimental, additive): root-level module outside
 -- `Lutar/`, not counted by `lean_numbers.py`; does not touch the Doctrine-v11
 -- baseline. Source: Golkar/Kovalic/Ho, AI Mindmeld: A Latent Interconnect
