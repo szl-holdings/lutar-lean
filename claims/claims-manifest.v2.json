@@ -1,0 +1,212 @@
+{
+  "schema": "szl.lutar.claims-manifest/v2",
+  "version": "2.0.0",
+  "repository": "szl-holdings/lutar-lean",
+  "lean_toolchain": "leanprover/lean4:v4.35.0",
+  "inherits": {
+    "tier1_manifest": "claims/locked-formulas.v1.json",
+    "tier1_locked_ids": [
+      "F1",
+      "F4",
+      "F7",
+      "F11",
+      "F12",
+      "F18",
+      "F19",
+      "F22"
+    ],
+    "note": "Tier 1 locked-8 claims, guards, refinement gaps, and counterexamples are owned by the v1 manifest and are NOT restated here. This v2 manifest is the Tier 2 / conjecture / disclosed-axiom claim boundary only."
+  },
+  "qualifier_rules": {
+    "uniqueness_claims_require_one_of": [
+      "TheoremU",
+      "Anchored",
+      "Normalized",
+      "U1",
+      "U2",
+      "CUT-2",
+      "bridge-axioms-declared"
+    ],
+    "unconditional_lambda_uniqueness": "FORBIDDEN: Conjecture 1 is OPEN and machine-checked false as stated (maxAgg_ne_Lambda)",
+    "enforced_by": "tools/build_claims_manifest.py (this manifest) and the org reusable overclaim guard (governed prose)"
+  },
+  "claims": [
+    {
+      "claim_id": "THEOREM-U",
+      "tier": "experimental",
+      "status": "REAL_CONDITIONAL",
+      "name": "Theorem U: Lambda uniqueness modulo audit-invariant equivalence",
+      "exact_statement_scope": "Any two IA-solutions are equivalent modulo the audit-invariant relation; strict equality only under the Anchored or Normalized predicate.",
+      "hypotheses": [
+        "Identifiability Assumptions (IA)",
+        "reduction to Round13, no new axiom token"
+      ],
+      "theorem_declarations": [
+        "TheoremU_LambdaUnique",
+        "TheoremU_LambdaUnique_eq",
+        "lambda_equiv_to_eq_of_anchored"
+      ],
+      "source_modules": [
+        "Lutar/Uniqueness/TheoremU.lean"
+      ],
+      "required_qualifier": "TheoremU",
+      "not_a_claim": "Unconditional Lambda uniqueness under bare A1-A5. That is Conjecture 1, OPEN.",
+      "public_wording": "Theorem U proves Lambda uniqueness only modulo the audit-invariant equivalence under the Identifiability Assumptions; strict equality only under Anchored or Normalized.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "COROLLARY-U1",
+      "tier": "experimental",
+      "status": "REAL_CONDITIONAL",
+      "name": "Corollary U1: separable slices",
+      "hypotheses": [
+        "separability"
+      ],
+      "theorem_declarations": [
+        "CorollaryU1_LambdaUnique_Separable"
+      ],
+      "reduces_to": [
+        "Round13.lambda_unique_of_separable"
+      ],
+      "required_qualifier": "U1",
+      "public_wording": "Lambda uniqueness for separable slices, conditional.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "COROLLARY-U2",
+      "tier": "experimental",
+      "status": "REAL_CONDITIONAL",
+      "name": "Corollary U2: power-law factorization",
+      "hypotheses": [
+        "power-law factorization"
+      ],
+      "theorem_declarations": [
+        "CorollaryU2_LambdaUnique_Factors"
+      ],
+      "reduces_to": [
+        "Round13.lambda_unique_of_factors"
+      ],
+      "required_qualifier": "U2",
+      "public_wording": "Lambda uniqueness for power-law factorizations, conditional.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "CUT-2",
+      "tier": "experimental",
+      "status": "REAL_CONDITIONAL",
+      "name": "CUT-2: axiom-free conditional Lambda uniqueness",
+      "exact_statement_scope": "Any A1-A5 aggregator with multiplicative, separable per-axis slices equals Lambda.",
+      "hypotheses": [
+        "multiplicative separable per-axis slices"
+      ],
+      "theorem_declarations": [
+        "lambda_unique_of_separable"
+      ],
+      "reduces_to": [
+        "multiplicative_monotone_isPow_pos",
+        "lambda_unique_of_factors"
+      ],
+      "required_qualifier": "CUT-2",
+      "public_wording": "Lambda is off bare conjecture only under the CUT-2 separability hypothesis.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "SET-ALPHA-DELTA",
+      "tier": "experimental",
+      "status": "REAL_CONDITIONAL_ON_BRIDGE_AXIOMS",
+      "name": "Set alpha / Set delta Lambda uniqueness variants",
+      "hypotheses": [
+        "declared, cited bridge axioms (PR #192)"
+      ],
+      "theorem_declarations": [],
+      "required_qualifier": "bridge-axioms-declared",
+      "public_wording": "Conditional on explicitly declared bridge axioms; the axioms are assumptions, not proofs.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "CONJECTURE-1",
+      "tier": "conjecture",
+      "status": "OPEN",
+      "name": "Lambda uniqueness, unconditional under A1-A5",
+      "machine_checked_status": "FALSE_AS_STATED",
+      "counterexample": "maxAgg_ne_Lambda",
+      "statement_only_declaration": "Conjecture1_LambdaUnique",
+      "open_prize": "lambda-bounty",
+      "public_wording": "Conjecture 1 is OPEN. Unconditional Lambda uniqueness under bare A1-A5 is machine-checked false as stated.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "CONJECTURE-2-KHIPU",
+      "tier": "conjecture",
+      "status": "OPEN",
+      "name": "Khipu Byzantine BFT safety (equivocating organ)",
+      "shadow_result": "Wave13 quorum_agreement_single_valued_vote is a non-Byzantine single-valued-vote shadow, honestly labeled; the real ubuntu_quorum_safety obligation is untouched.",
+      "public_wording": "Khipu BFT safety remains open.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "FRONTIER-WAVES-11-17",
+      "tier": "experimental",
+      "status": "CI_GREEN_WHERE_BUILT_NOT_LOCKED",
+      "name": "Frontier theorem families Waves 11-17",
+      "built_scope": "Only the modules that lake build compiles are CI-green; Wave 11 CF-2, CF-3, CF-5 and the agentic loop P1-P6 are NOT built by CI.",
+      "never_counts_toward": "locked-8",
+      "public_wording": "Roughly one hundred frontier theorems, experimental tier, CI-green only where built, never folded into the locked eight.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "AXIOM-KLDIVERGENCE-NONNEG",
+      "tier": "disclosed-axiom",
+      "status": "FALSE_AS_STATED",
+      "refutation": "mu = 1, nu = 2 gives KL = log(1/2) < 0 over real vectors, not just probability distributions.",
+      "public_wording": "Declared axiom, false as stated; the Wave 15 CF-22 dpo_klDivergence_nonneg_on_simplex is the correctly stated conditional replacement.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "AXIOM-PINSKER",
+      "tier": "disclosed-axiom",
+      "status": "FALSE_AS_STATED",
+      "refutation": "For mu = 1, nu = 2, TV = 1/2 > 0 = sqrt(KL/2) because Mathlib Real.sqrt of a negative is 0.",
+      "public_wording": "Declared axiom, false as stated.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "AXIOM-A6-BLOCK-CONSISTENCY",
+      "tier": "disclosed-axiom",
+      "status": "FALSE_AS_STATED",
+      "refutation": "No block-consistency hypothesis; maxAgg at (1,0) and (0,1) forces both exponents to 0, then (2,2) gives 2 = 1. The unbuilt F23 A6_bisymmetric has the same statement.",
+      "public_wording": "Declared axiom, false as stated; it would imply the unconditional uniqueness that Round13 refutes.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "AXIOM-PACBAYES-MOMENT-SUBGAUSSIAN",
+      "tier": "disclosed-axiom",
+      "status": "FALSE_AS_STATED",
+      "refutation": "With n = 1, a Dirac measure, empirical risk 0, expected risk 1 and t = 1 it asserts e <= e^(1/8).",
+      "public_wording": "Declared axiom, false as stated (no mean-zero or independence hypothesis).",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    },
+    {
+      "claim_id": "AXIOM-FEYNMAN-PAIR",
+      "tier": "disclosed-axiom",
+      "status": "FALSE_AS_STATED",
+      "refutation": "Requires equal execLambda for any two executions with the same axiomatized canonicalReceipt : Execution to Nat. Constant-score executions take every Lambda value in [0,1], so canonicalReceipt cannot be injective.",
+      "public_wording": "Declared axioms (audit_reidemeister_invariance, lambda_stationary_unique), false as stated.",
+      "provenance": "README.md proof-status section (lutar-lean main), read and transcribed 2026-12-04 by the ouroboros loop seat; Tier 1 statuses are owned by claims/locked-formulas.v1.json",
+      "status_authority": "DECLARED_NOT_EVIDENCE"
+    }
+  ],
+  "provenance_note": "Every Tier 2 status encoded here was transcribed from the README proof-status section on 2026-12-04 and is a declaration for validator coherence, not proof evidence. Mathematical truth rests with the Lean kernel gates (lake-build Locked-8 guard) and the honestly-labeled build status of each module."
+}
