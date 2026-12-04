@@ -84,7 +84,10 @@ theorem gaussianNoiseFloor_pos (Δ : Sensitivity) (p : DPParams) :
     apply mul_pos (by norm_num : (0:ℝ) < 2)
     apply Real.log_pos
     · have hδ : p.delta < 1 := p.hδ.2
-      linarith [p.hδ.1]
+      have h0 : 0 < p.delta := p.hδ.1
+      rw [lt_div_iff₀ h0]
+      have key : 1 * p.delta < 1.25 := by linarith
+      exact key
       -- 1.25 / δ > 1 when δ < 1.25; since δ < 1 < 1.25, this holds.
   · exact p.hε
 
@@ -93,6 +96,7 @@ theorem gaussianNoiseFloor_antitone_epsilon (Δ : Sensitivity) (p q : DPParams)
     (hle : p.epsilon ≤ q.epsilon) (hsame : p.delta = q.delta) :
     gaussianNoiseFloor Δ q ≤ gaussianNoiseFloor Δ p := by
   unfold gaussianNoiseFloor
+  rw [hsame]
   apply div_le_div_of_nonneg_left
   · apply mul_nonneg (le_of_lt Δ.hpos)
     apply Real.sqrt_nonneg
@@ -104,9 +108,11 @@ theorem gaussianNoiseFloor_antitone_epsilon (Δ : Sensitivity) (p q : DPParams)
 structure ComposedParams where
   step1 : DPParams
   step2 : DPParams
-  /-- Combined privacy parameters under basic composition. -/
-  combined_epsilon : ℝ := step1.epsilon + step2.epsilon
-  combined_delta   : ℝ := step1.delta + step2.delta
+namespace ComposedParams
+/-- Combined privacy parameters under basic composition. -/
+def combined_epsilon (c : ComposedParams) : ℝ := c.step1.epsilon + c.step2.epsilon
+def combined_delta (c : ComposedParams) : ℝ := c.step1.delta + c.step2.delta
+end ComposedParams
 
 theorem composed_epsilon_additive (c : ComposedParams) :
     c.combined_epsilon = c.step1.epsilon + c.step2.epsilon := rfl

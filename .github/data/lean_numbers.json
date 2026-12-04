@@ -1,12 +1,12 @@
 {
   "schema": "szl.lean_numbers/v1",
   "repo": "szl-holdings/lutar-lean",
-  "ref": "proof/ratio-limit-at-zero-20261204",
-  "sha": "98767ae1315d20f69034d58cd41abb0dd31b3bc9",
-  "measured_at_utc": "2026-12-04T06:11:34Z",
+  "ref": "rungb/certified-repairs-bundle-20261204",
+  "sha": "0fb83dd039fc985b0ee1f94e42f67792522a869a",
+  "measured_at_utc": "2026-12-04T19:49:28Z",
   "method": "see .github/scripts/lean_numbers.py docstring (fixed grep-equivalent regexes)",
   "numbers": {
-    "declarations": 1410,
+    "declarations": 1412,
     "axioms_raw": 26,
     "axioms_unique": 25,
     "axiom_names": [
