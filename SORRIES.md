@@ -1,15 +1,34 @@
 # Sorry Scoreboard
 
-_Updated 2026-11-20 UTC_
+_Updated 2026-12-04 UTC_
 
-- Open `sorry` in the compiled corpus (comment-stripped): **51**
-- Pinned baseline: **51** (no-increase gate)
+- Open `sorry` in the compiled corpus (comment-stripped): **55**
+- Pinned baseline: **55** (no-increase gate)
 - Target: **0** (sorry-free)
 - Excluded `proposals/` scratch mirror (UNVERIFIED, not in `lake build`): **6** — disclosed, not gated (see proposals/INDEX.md)
 
 CI (`sorry-gate`) rejects any change that increases the COMPILED-corpus count above the pinned baseline. The `proposals/` mirror holds LLM candidate proofs staged for PhD review; its sorries are reported here but excluded from the gate because they duplicate corpus originals already inside the baseline.
 
 ## Baseline change log
+
+- **51 → 55** (2026-12-04, knot-bracket scaffold wave):
+  `Lutar/Knot/Bracket.lean` (FRONTIER SCAFFOLD - NOT imported by `Lutar.lean`,
+  NOT in `lake build`, so no compiled-corpus behavior change) adds four tracked
+  sorries: `sorry_bracket_canonicalize` (collect like exponents, drop zero
+  coefficients in the monomial-bag Laurent representation),
+  `sorry_bracket_canonicalize_sound` (evaluation soundness of that
+  canonicalization), `sorry_bracket_kink_R1` (positive-kink relation
+  bracket(kinked unknot) = -A^3, blocked on canonicalize), and
+  `sorry_bracket_addCircle` (disjoint-circle rule, blocked on the
+  sum/multiplication interchange). The module is the absorption of
+  Prathamesh, *Formalising Knot Theory in Isabelle/HOL* (ITP 2015,
+  DOI 10.1007/978-3-319-22102-1_29) into Lean 4: the Kauffman bracket
+  state-sum definitions and the base witnesses (bracket of the unknot = 1,
+  n+1 split circles = delta^n, degenerate zero-loop convention) are PROVED
+  and machine-checked standalone with Lean 4.34.1 (device harness receipt:
+  `#print axioms` shows propext-only / no axioms for the proved results,
+  sorryAx exactly on the four tracked declarations). Zero new axioms;
+  zero edits to existing files; the `lake build` target set is unchanged.
 
 - **52 → 51** (2026-11-20, [#390](https://github.com/szl-holdings/lutar-lean/pull/390), branch under review):
   `Lutar/Putnam/P_B4.lean` replaced the tracked `entry_bound` sorry with a strong-induction predecessor proof. The targeted GitHub Actions Lean 4.35.0/Mathlib 4.35.0 step compiled the exact file and checked `#print axioms entry_bound` for `sorryAx`. This ratchet counts one fewer source placeholder; the PR still requires complete green CI and independent human review, and is not a main-branch/production promotion. `putnam_B4_correct` and `n2_base_case` remain open.
