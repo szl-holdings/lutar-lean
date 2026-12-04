@@ -15,9 +15,15 @@ planar "walls", tangle-move relations combined into a link equivalence,
 framed links, and the Kauffman bracket with proved invariance) into the
 estate's Lean 4 frontier. Lean 4 + Mathlib has no classical knot theory
 today, so this module is a deliberately honest first step, not a port:
-the definitions are real and machine-checked, the base witnesses are
-PROVED, and every deep obligation is a tracked `sorry` disclosed in
-SORRIES.md (baseline 51 -> 55, Materials-wave precedent).
+the definitions are real and machine-checked, the witnesses and the
+canonical-form theory are PROVED, and the one remaining deep obligation
+is a tracked `sorry` disclosed in SORRIES.md.
+
+LAP 62 update: the canonical-form theory (`canonicalize`,
+`canonicalize_sound`) and the R1 positive-kink relation
+(`bracket_kink_R1`, restated over the canonical form) are PROVED; the
+tracked-sorry baseline ratchets DOWN 55 -> 52. `bracket_addCircle`
+remains the single tracked obligation in this module.
 
 This module is the classical-Kauffman counterpart of
 `Lutar.Knot.ReidemeisterConjecture` (the audit-Reidemeister analogue of
@@ -34,26 +40,29 @@ definitions.
 3. `bracket_degenerate`: a diagram whose loop oracle returns zero for
    every state has bracket `[]` (the zero polynomial), the declared
    degenerate convention of `term`.
-4. Small algebra lemmas the invariance program will need:
-   `padd_nil_right`, `dpow_succ`, `eval_one`. The A-exponent identity
-   for the empty state (`tally [] = 0`) is encoded structurally in
-   `term` (no shift applied), which is what makes the zero-crossing
-   witnesses reduce.
+4. `canonicalize` + `canonicalize_sound` (LAP 62): the canonical form
+   of the monomial-bag representation (strictly ascending exponents,
+   like exponents collected, zero coefficients dropped) and its
+   evaluation soundness `evalSLP (canonicalize p) = evalSLP p`, proved
+   from `evalSLP_padd` (evaluation is additive over the bag append) and
+   `cinsert_sound` (one sorted insert preserves the evaluation).
+5. `bracket_kink_R1` (LAP 62): the positive-kink relation on the
+   unknot, restated honestly over the canonical form:
+   `canonicalize (bracket kinkedKnot) = mono 3 (-1)`, i.e. the bracket
+   of the positively kinked unknot is -A^3. The raw bag evaluates to
+   [(3,-1), (-1,-1), (-1,1)]; its canonical form collects the two
+   A^(-1) monomials and they cancel. PROVED by pure kernel computation.
+6. Small algebra lemmas: `padd_nil_right`, `dpow_succ`, `eval_one`,
+   `evalMono_zero`, `evalMono_combine`, `evalSLP_padd`, `cinsert_sound`.
+   The A-exponent identity for the empty state (`tally [] = 0`) is
+   encoded structurally in `term`.
 
 ## Tracked open obligations (each a tracked `sorry`, disclosed)
 
-- `canonicalize` and `canonicalize_sound`: collecting like exponents
-  and dropping zero coefficients in the monomial-bag representation,
-  with evaluation soundness. Required before any witness that cancels
-  terms (e.g. the R1 kink relation).
-- `bracket_kink_R1`: the positive-kink relation on the unknot. Honest
-  hand computation: bracket(kinkedKnot) = A*delta + A^(-1)
-  = A*(-A^2 - A^(-2)) + A^(-1) = -A^3 - A^(-1) + A^(-1) = -A^3.
-  The monomial-bag representation cannot state the cancellation without
-  `canonicalize`, so the proof is tracked.
 - `bracket_addCircle`: bracket(D plus a free circle) = delta * bracket(D)
   for diagrams whose states all have at least one loop; needs the
   sum/multiplication interchange over the state list.
+  `evalSLP_padd` (LAP 62) is the additive half of that machinery.
 - Roadmap (deliberately NOT sorry tokens): R2 bigon and R3 triangle
   invariance require a genuine tangle/boundary structure (Prathamesh's
   "walls"); oracle faithfulness (that `loopsOf` arises from an actual
@@ -71,10 +80,14 @@ definitions.
 - Compilation evidence: kernel-checked standalone with Lean 4.34.1
   (device harness). The repo toolchain is v4.35.0; this module is
   core-only (no Mathlib import), so it compiles on both toolchains.
+- LAP 62: the core Int ring lemmas used by the canonical-form proofs
+  (`Int.add_assoc`, `Int.add_comm`, `Int.add_left_comm`, `Int.add_mul`,
+  `Int.zero_add`, `Int.add_zero`) and the decidable Int comparisons were
+  verified present in Lean 4.34.1 core by an in-sandbox `#check` probe;
+  the zero-coefficient monomial evaluation is closed by `omega`.
 - Mathlib `LaurentPolynomial` migration is a tracked follow-up.
-- RLVR tie-in: base lemmas here are drafted as candidate corpus
-  problems for lean-rlvr-proving-ground (proposed separately,
-  propose-only).
+- RLVR tie-in: the proved lemmas here are drafted as candidate corpus
+  problems for lean-rlvr-proving-ground (issue #43, propose-only).
 -/
 
 namespace Lutar.Knot
@@ -92,8 +105,8 @@ structure Monomial where
 coefficients, represented as a list (a "bag") of monomials. Like terms
 are NOT collected and the empty list is the zero polynomial. Two bags
 that are reorderings or splittings of each other denote the same
-polynomial; the canonical-form theory is a tracked obligation
-(`canonicalize`). -/
+polynomial; the canonical-form theory is PROVED below (`canonicalize`,
+`canonicalize_sound`). -/
 abbrev SLP := List Monomial
 
 /-- The constant polynomial 1 (the Kauffman normalization). -/
@@ -155,6 +168,131 @@ theorem dpow_succ (n : Nat) (p : SLP) :
     dpow (n + 1) p = pmul (dpow n p) p := rfl
 
 theorem eval_one (a ainv : Int) : evalSLP one a ainv = 1 := rfl
+
+/-- A zero coefficient contributes nothing (LAP 62). -/
+theorem evalMono_zero (e : Int) (a ainv : Int) :
+    evalMono ⟨e, 0⟩ a ainv = 0 := by
+  cases e with
+  | ofNat n =>
+      show (0 : Int) * ipow a n = 0
+      omega
+  | negSucc k =>
+      show (0 : Int) * ipow ainv (k + 1) = 0
+      omega
+
+/-- Evaluation is linear in the coefficient (LAP 62): distributivity of
+the integer coefficient over the power value. -/
+theorem evalMono_combine (e : Int) (c1 c2 : Int) (a ainv : Int) :
+    evalMono ⟨e, c1⟩ a ainv + evalMono ⟨e, c2⟩ a ainv
+      = evalMono ⟨e, c1 + c2⟩ a ainv := by
+  cases e with
+  | ofNat n =>
+      show c1 * ipow a n + c2 * ipow a n = (c1 + c2) * ipow a n
+      rw [Int.add_mul]
+  | negSucc k =>
+      show c1 * ipow ainv (k + 1) + c2 * ipow ainv (k + 1)
+        = (c1 + c2) * ipow ainv (k + 1)
+      rw [Int.add_mul]
+
+/-- Evaluation is additive over the monomial-bag append (LAP 62): the
+additive half of the sum/multiplication interchange machinery. -/
+theorem evalSLP_padd (p q : SLP) (a ainv : Int) :
+    evalSLP (padd p q) a ainv
+      = evalSLP p a ainv + evalSLP q a ainv := by
+  induction p with
+  | nil =>
+      show evalSLP q a ainv = 0 + evalSLP q a ainv
+      rw [Int.zero_add]
+  | cons m rest ih =>
+      show evalMono m a ainv + evalSLP (padd rest q) a ainv
+        = (evalMono m a ainv + evalSLP rest a ainv) + evalSLP q a ainv
+      rw [ih, Int.add_assoc]
+
+/-! ## Canonical form (LAP 62: proved) -/
+
+/-- Insert one monomial `c * A^e` into a canonical list (strictly
+ascending by exponent, no duplicate exponents, no zero coefficients):
+equal exponents are collected, fully cancelling results are dropped. -/
+def cinsert (e c : Int) : SLP → SLP
+  | [] => if c = 0 then [] else [⟨e, c⟩]
+  | n :: rest =>
+      if e < n.exp then
+        if c = 0 then n :: rest else ⟨e, c⟩ :: n :: rest
+      else if e = n.exp then
+        if c + n.coeff = 0 then rest
+        else Monomial.mk n.exp (c + n.coeff) :: rest
+      else n :: cinsert e c rest
+
+/-- One sorted insert preserves the evaluation (LAP 62: proved with the
+core Int ring lemmas only). -/
+theorem cinsert_sound (e c : Int) :
+    ∀ (p : SLP) (a ainv : Int),
+      evalSLP (cinsert e c p) a ainv
+        = evalMono ⟨e, c⟩ a ainv + evalSLP p a ainv := by
+  intro p
+  induction p with
+  | nil =>
+      intro a ainv
+      show evalSLP (if c = 0 then ([] : SLP) else [⟨e, c⟩]) a ainv
+        = evalMono ⟨e, c⟩ a ainv + evalSLP ([] : SLP) a ainv
+      by_cases h0 : c = 0
+      · rw [if_pos h0, h0, evalMono_zero, Int.zero_add]
+      · rw [if_neg h0]
+        rfl
+  | cons n rest ih =>
+      cases n with
+      | mk e' c' =>
+        intro a ainv
+        show evalSLP
+          (if e < e' then
+            if c = 0 then ⟨e', c'⟩ :: rest else ⟨e, c⟩ :: ⟨e', c'⟩ :: rest
+          else if e = e' then
+            if c + c' = 0 then rest
+            else Monomial.mk e' (c + c') :: rest
+          else ⟨e', c'⟩ :: cinsert e c rest) a ainv
+          = evalMono ⟨e, c⟩ a ainv
+            + (evalMono ⟨e', c'⟩ a ainv + evalSLP rest a ainv)
+        by_cases hlt : e < e'
+        · rw [if_pos hlt]
+          by_cases h0 : c = 0
+          · rw [if_pos h0, h0, evalMono_zero, Int.zero_add]
+            rfl
+          · rw [if_neg h0]
+            rfl
+        · rw [if_neg hlt]
+          by_cases heq : e = e'
+          · rw [if_pos heq]
+            by_cases hsum : c + c' = 0
+            · rw [if_pos hsum, heq, ← Int.add_assoc, evalMono_combine,
+                hsum, evalMono_zero, Int.zero_add]
+            · rw [if_neg hsum, heq, ← Int.add_assoc]
+              show evalMono (Monomial.mk e' (c + c')) a ainv
+                  + evalSLP rest a ainv
+                = (evalMono ⟨e', c⟩ a ainv + evalMono ⟨e', c'⟩ a ainv)
+                  + evalSLP rest a ainv
+              rw [← evalMono_combine]
+          · rw [if_neg heq]
+            show evalMono ⟨e', c'⟩ a ainv
+                + evalSLP (cinsert e c rest) a ainv
+              = evalMono ⟨e, c⟩ a ainv
+                + (evalMono ⟨e', c'⟩ a ainv + evalSLP rest a ainv)
+            rw [ih a ainv, Int.add_left_comm]
+
+/-- The canonical form of a monomial-bag polynomial (LAP 62): strictly
+ascending exponents, like exponents collected, zero coefficients
+dropped. -/
+def canonicalize (p : SLP) : SLP :=
+  p.foldr (fun m acc => cinsert m.exp m.coeff acc) []
+
+/-- Evaluation soundness of canonicalization (LAP 62: proved). -/
+theorem canonicalize_sound (p : SLP) (a ainv : Int) :
+    evalSLP (canonicalize p) a ainv = evalSLP p a ainv := by
+  induction p with
+  | nil => rfl
+  | cons m rest ih =>
+      show evalSLP (cinsert m.exp m.coeff (canonicalize rest)) a ainv
+        = evalMono ⟨m.exp, m.coeff⟩ a ainv + evalSLP rest a ainv
+      rw [cinsert_sound m.exp m.coeff, ih]
 
 /-! ## Diagram skeletons and the state-sum bracket -/
 
@@ -266,28 +404,24 @@ theorem bracket_degenerate (n : Nat) :
   have h : ∀ s, term (Diagram.mk n (fun _ => 0)) s = [] := fun _ => rfl
   exact fold_padd_nil h (allStates n)
 
+/-! ## The R1 positive-kink relation (LAP 62: proved) -/
+
+/-- The positive-kink relation on the unknot (LAP 62: PROVED, restated
+honestly over the canonical form): the bracket of the positively kinked
+unknot canonicalizes to -A^3. The raw bag evaluates to
+[(3, -1), (-1, -1), (-1, 1)]; the canonical form collects the two
+A^(-1) monomials and they cancel. -/
+theorem bracket_kink_R1 :
+    canonicalize (bracket kinkedKnot) = mono 3 (-1) := by
+  rfl
+
 /-! ## Tracked open obligations -/
 
-/-- Canonical form (TRACKED SORRY): collect like exponents, sort, drop
-zero coefficients. -/
-def canonicalize (p : SLP) : SLP :=
-  sorry -- sorry_bracket_canonicalize
-
-/-- Evaluation soundness of canonicalization (TRACKED SORRY). -/
-theorem canonicalize_sound (p : SLP) (a ainv : Int) :
-    evalSLP (canonicalize p) a ainv = evalSLP p a ainv :=
-  sorry -- sorry_bracket_canonicalize_sound
-
-/-- R1 positive-kink relation on the unknot (TRACKED SORRY):
-bracket(kinkedKnot) = -A^3. Hand computation in the module doc; the
-monomial-bag cancellation needs `canonicalize`. -/
-theorem bracket_kink_R1 : bracket kinkedKnot = mono 3 (-1) :=
-  sorry -- sorry_bracket_kink_R1
-
-/-- Disjoint-circle rule in full (TRACKED SORRY): adding a free circle
+/-- Disjoint-circle rule in full (TRACKED): adding a free circle
 multiplies the bracket by delta, for diagrams with at least one loop in
 every smoothing. Needs the sum/multiplication interchange over the
-state list. -/
+state list; `evalSLP_padd` (LAP 62) is the additive half of that
+machinery, the multiplicative half is the LAP 63 target. -/
 theorem bracket_addCircle (D : Diagram) (h : ∀ s, 1 ≤ D.loopsOf s) :
     bracket (addCircle D) = pmul delta (bracket D) :=
   sorry -- sorry_bracket_addCircle
