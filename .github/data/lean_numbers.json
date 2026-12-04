@@ -6,8 +6,7 @@
   "measured_at_utc": "2026-12-05T10:39:52Z",
   "method": "see .github/scripts/lean_numbers.py docstring (fixed grep-equivalent regexes)",
   "numbers": {
-    "declarations": 1413,
-    "axioms_raw": 26,
+    "declarations": 1470,    "axioms_raw": 26,
     "axioms_unique": 25,
     "axiom_names": [
       "A6'_block_consistent",
@@ -36,7 +35,7 @@
       "sha256",
       "sha256_collision_resistant"
     ],
-    "sorries_raw": 300,
+    "sorries_raw": 303,
     "sorries_noncomment": 249,
     "sorries_putnam": 48,
     "sorries_baseline": 252
