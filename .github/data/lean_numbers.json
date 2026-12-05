@@ -1,12 +1,12 @@
 {
   "schema": "szl.lean_numbers/v1",
   "repo": "szl-holdings/lutar-lean",
-  "ref": "rungb/certified-repairs-bundle-20261204",
-  "sha": "0fb83dd039fc985b0ee1f94e42f67792522a869a",
-  "measured_at_utc": "2026-12-04T19:49:28Z",
+  "ref": "main",
+  "sha": "29e2154d8a4d62876c462fe685b536d426dc0217",
+  "measured_at_utc": "2026-12-05T10:39:52Z",
   "method": "see .github/scripts/lean_numbers.py docstring (fixed grep-equivalent regexes)",
   "numbers": {
-    "declarations": 1412,
+    "declarations": 1413,
     "axioms_raw": 26,
     "axioms_unique": 25,
     "axiom_names": [
@@ -40,6 +40,5 @@
     "sorries_noncomment": 249,
     "sorries_putnam": 48,
     "sorries_baseline": 252
-  },
-  "note": "Baseline updated for the ratio_limit_at_zero proof in Lutar/Putnam/P_A2.lean. Counts are 1410 declarations, 26 raw axioms, 25 unique axioms, 300 raw sorries, 249 noncomment sorries, 48 Putnam sorries, and pinned baseline 252. Axiom names are unchanged. The proof was checked by the pinned Lean 4.35.0 cloud kernel job. Main and production are not promoted."
+  }
 }
