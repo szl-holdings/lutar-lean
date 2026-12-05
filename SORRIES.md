@@ -1,6 +1,6 @@
 # Sorry Scoreboard
 
-_Updated 2026-11-20 UTC_
+_Updated 2026-12-04 UTC_
 
 - Open `sorry` in the compiled corpus (comment-stripped): **51**
 - Pinned baseline: **51** (no-increase gate)
@@ -10,6 +10,77 @@ _Updated 2026-11-20 UTC_
 CI (`sorry-gate`) rejects any change that increases the COMPILED-corpus count above the pinned baseline. The `proposals/` mirror holds LLM candidate proofs staged for PhD review; its sorries are reported here but excluded from the gate because they duplicate corpus originals already inside the baseline.
 
 ## Baseline change log
+
+- **52 → 51** (2026-12-04, [#410](https://github.com/szl-holdings/lutar-lean/pull/410) update, branch under review):
+  `Lutar/Knot/Bracket.lean` (FRONTIER SCAFFOLD - NOT imported by `Lutar.lean`,
+  NOT in `lake build`, so no compiled-corpus behavior change) retires its
+  LAST tracked sorry: `sorry_bracket_addCircle` is DELETED, not kept, and
+  replaced by `bracket_addCircle_eval`, PROVED in evaluation form:
+  for a diagram whose smoothings all have at least one loop,
+  `evalSLP (bracket (addCircle D)) a ainv
+  = evalSLP delta a ainv * evalSLP (bracket D) a ainv`
+  under the honest side condition `a * ainv = 1`. The LAP 61 raw
+  monomial-bag statement was NOT honest (polynomial multiplication
+  permutes the bag), so it is replaced rather than proved; the side
+  condition is honest too: without it `A^e * A^(-e)` can evaluate away
+  from 1 and the interchange argument is false. The proof builds the
+  multiplicative half of the state-sum interchange machinery:
+  `evalMono_mul` (monomial multiplication is evaluation-multiplicative,
+  four exponent sign cases, with the Nat bridges out of `Int`
+  constructor equations made by a defeq coercion restatement +
+  `Int.negSucc_eq` + `omega`, since `omega` treats raw `Int.ofNat` /
+  `Int.negSucc` atoms as opaque), `pmul_eval`, `shift_eval`,
+  `evalSLP_bracket_sum`, and `term_addCircle_eval`; only core Int ring
+  lemmas (`Int.mul_assoc`, `Int.mul_comm`, `Int.mul_left_comm`,
+  `Int.add_mul`, `Int.negSucc_eq`), no Mathlib. The module is now
+  SORRY-FREE. Machine-checked standalone with Lean 4.34.1 (device
+  harness receipt: exit 0, ZERO sorry warnings, `#print axioms` shows
+  propext/Quot.sound only, no sorryAx anywhere in the module). Zero
+  edits to files outside `Lutar/Knot/Bracket.lean`; the `lake build`
+  target set is unchanged.
+
+- **55 → 52** (2026-12-04, [#410](https://github.com/szl-holdings/lutar-lean/pull/410) update, branch under review):
+  `Lutar/Knot/Bracket.lean` (FRONTIER SCAFFOLD - NOT imported by `Lutar.lean`,
+  NOT in `lake build`, so no compiled-corpus behavior change) retires three of
+  its four tracked sorries. `sorry_bracket_canonicalize` and
+  `sorry_bracket_canonicalize_sound` are now PROVED: the canonical form of the
+  monomial-bag Laurent representation (strictly ascending exponents, like
+  exponents collected, zero coefficients dropped) via a sorted-insert `cinsert`
+  fold, with evaluation soundness `evalSLP (canonicalize p) = evalSLP p` built
+  from `evalSLP_padd` (evaluation is additive over the bag append) and
+  `cinsert_sound` (one sorted insert preserves evaluation).
+  `sorry_bracket_kink_R1` is retired by an HONEST RESTATEMENT over the
+  canonical form: `canonicalize (bracket kinkedKnot) = mono 3 (-1)` (the raw
+  bag [(3,-1), (-1,-1), (-1,1)] canonicalizes by cancelling the two A^(-1)
+  monomials), PROVED by pure kernel computation. Supporting proved lemmas:
+  `evalMono_zero`, `evalMono_combine`, `evalSLP_padd`, `cinsert_sound`, using
+  only core Int ring lemmas (`Int.add_assoc`, `Int.add_left_comm`,
+  `Int.add_mul`, `Int.zero_add`; the zero-coefficient monomial evaluation is
+  closed by `omega`); no Mathlib. `bracket_addCircle` remains the single
+  tracked sorry in the module (LAP 63 target: the multiplicative half of the
+  state-sum interchange). Machine-checked standalone with Lean 4.34.1 (device
+  harness receipt: exit 0, exactly one `sorry` warning, `#print axioms` sorryAx
+  exactly on the retained declaration). Zero edits to files outside
+  `Lutar/Knot/Bracket.lean`; the `lake build` target set is unchanged.
+
+- **51 → 55** (2026-12-04, knot-bracket scaffold wave):
+  `Lutar/Knot/Bracket.lean` (FRONTIER SCAFFOLD - NOT imported by `Lutar.lean`,
+  NOT in `lake build`, so no compiled-corpus behavior change) adds four tracked
+  sorries: `sorry_bracket_canonicalize` (collect like exponents, drop zero
+  coefficients in the monomial-bag Laurent representation),
+  `sorry_bracket_canonicalize_sound` (evaluation soundness of that
+  canonicalization), `sorry_bracket_kink_R1` (positive-kink relation
+  bracket(kinked unknot) = -A^3, blocked on canonicalize), and
+  `sorry_bracket_addCircle` (disjoint-circle rule, blocked on the
+  sum/multiplication interchange). The module is the absorption of
+  Prathamesh, *Formalising Knot Theory in Isabelle/HOL* (ITP 2015,
+  DOI 10.1007/978-3-319-22102-1_29) into Lean 4: the Kauffman bracket
+  state-sum definitions and the base witnesses (bracket of the unknot = 1,
+  n+1 split circles = delta^n, degenerate zero-loop convention) are PROVED
+  and machine-checked standalone with Lean 4.34.1 (device harness receipt:
+  `#print axioms` shows propext-only / no axioms for the proved results,
+  sorryAx exactly on the four tracked declarations). Zero new axioms;
+  zero edits to existing files; the `lake build` target set is unchanged.
 
 - **52 → 51** (2026-11-20, [#390](https://github.com/szl-holdings/lutar-lean/pull/390), branch under review):
   `Lutar/Putnam/P_B4.lean` replaced the tracked `entry_bound` sorry with a strong-induction predecessor proof. The targeted GitHub Actions Lean 4.35.0/Mathlib 4.35.0 step compiled the exact file and checked `#print axioms entry_bound` for `sorryAx`. This ratchet counts one fewer source placeholder; the PR still requires complete green CI and independent human review, and is not a main-branch/production promotion. `putnam_B4_correct` and `n2_base_case` remain open.
@@ -35,8 +106,8 @@ CI (`sorry-gate`) rejects any change that increases the COMPILED-corpus count ab
 - **55 → 54** (2026-11-19, [#377](https://github.com/szl-holdings/lutar-lean/pull/377)):
   `Lutar/Innovations/round5/TetractysHMBottleneck.lean` retired its single tracked
   ‘HM bottleneck’ placeholder by DELEGATION: each rpow (-1) summand is bridged to a
-  clean inverse (`Real.rpow_neg_one`), then the pure order/field core is delegated to
-  the placeholder-free, kernel-checked `Lutar.Wave13.Sweep.hm_bottleneck_clean`
+  clean inverse (`Real.rpow_neg_one`), then the pure order/field core is delegated
+  to the placeholder-free, kernel-checked `Lutar.Wave13.Sweep.hm_bottleneck_clean`
   (Hardy–Littlewood–Pólya 1934 sec 2.5, landed in Wave13 as the clean-statement
   companion). Like #373/#374 the module was previously never compiled (nothing
   imported it) — it is now wired into `Lutar.lean` so the CI lake build
