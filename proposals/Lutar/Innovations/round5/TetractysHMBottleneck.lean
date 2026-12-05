@@ -1,10 +1,3 @@
--- Lutar/Innovations/round5/TetractysHMBottleneck.lean
--- TETRACTYS-HM-BOTTLENECK: HM < threshold implies exists weak axis
--- Source: Hardy, Littlewood, Polya, Inequalities, CUP 1934, sec 2.5
--- Doctrine: v11 LOCKED 749/14/163 | Innovations/round5/ outside locked kernel
--- Signed-off-by: Yachay <yachay@szlholdings.ai>
--- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
-
 import Mathlib.Data.Real.Basic
 import Mathlib.Algebra.BigOperators.Basic
 import Mathlib.Data.Finset.Basic
@@ -22,45 +15,26 @@ theorem tetractys_hm_bottleneck
     : exists i : Fin n, x i < threshold := by
   by_contra h
   push_neg at h
-  -- h : forall i, threshold <= x i
-  -- Then 1/x_i <= 1/threshold for all i, so HM >= threshold — contradiction
-  have h_recip : ∀ i, (x i)^(-(1:Real)) ≤ threshold^(-(1:Real)) := by
-    intro i
-    have hxi := hx i
-    have hthresh_xi := h i
-    rw [Real.rpow_neg_one, Real.rpow_neg_one]
-    exact div_le_div_of_nonneg_left hthresh_xi ht (le_of_lt hxi)
-  have h_sum : Finset.univ.sum (fun i => (x i)^(-(1:Real))) ≤ (n : Real) * threshold^(-(1:Real)) := by
-    calc Finset.univ.sum (fun i => (x i)^(-(1:Real)))
-        ≤ Finset.univ.sum (fun _ => threshold^(-(1:Real))) := by
-          exact Finset.sum_le_sum (fun i _ => h_recip i)
-      _ = (n : Real) * threshold^(-(1:Real)) := by
-          simp only [Finset.sum_const, Finset.card_fin, smul_eq_mul]
-  have h_sum_pos : 0 < Finset.univ.sum (fun i => (x i)^(-(1:Real))) := by
-    apply Finset.sum_pos
-    · intro i _
-      rw [Real.rpow_neg_one]
-      exact div_pos (by norm_num) (hx i)
-    · exact Finset.univ_nonempty_iff.mpr (Nat.pos_iff_ne_zero.mp hn)
-  have h_threshold_rpow_pos : 0 < threshold^(-(1:Real)) := by
-    rw [Real.rpow_neg_one]
-    exact div_pos (by norm_num) ht
-  have h_le : threshold ≤ (n : Real) / (Finset.univ.sum (fun i => (x i)^(-(1:Real)))) := by
-    rw [le_div_iff h_sum_pos]
-    calc (n : Real) * threshold^(-(1:Real)) * Finset.univ.sum (fun i => (x i)^(-(1:Real)))
-        = threshold^(-(1:Real)) * (n : Real) * Finset.univ.sum (fun i => (x i)^(-(1:Real))) := by ring
-      _ ≥ threshold^(-(1:Real)) * (Finset.univ.sum (fun i => (x i)^(-(1:Real))) * Finset.univ.sum (fun i => (x i)^(-(1:Real)))) := by
-          gcongr
-      _ = threshold^(-(1:Real)) * (Finset.univ.sum (fun i => (x i)^(-(1:Real))))^2 := by ring
-      _ ≥ threshold^(-(1:Real)) * threshold := by
-          gcongr
-          calc Finset.univ.sum (fun i => (x i)^(-(1:Real)))
-              ≤ (n : Real) * threshold^(-(1:Real)) := h_sum
-            _ = threshold^(-(1:Real)) * (n : Real) := by ring
-          sorry
-      _ = threshold := by
-          rw [Real.rpow_neg_one, div_mul_cancel₀]
-          exact ne_of_gt ht
+  have hconv : ∀ i, (x i)^(-(1:Real)) = (x i)⁻¹ := fun i => Real.rpow_neg_one (x i)
+  have hsum' : Finset.univ.sum (fun i => (x i)^(-(1:Real))) = Finset.univ.sum (fun i => (x i)⁻¹) :=
+    Finset.sum_congr rfl (fun i _ => hconv i)
+  rw [hsum'] at hHM_low
+  have hinv : ∀ i, (x i)⁻¹ ≤ threshold⁻¹ := fun i => (inv_le_inv₀ (hx i) ht).mpr (h i)
+  have hS_le : Finset.univ.sum (fun i => (x i)⁻¹) ≤ (n:Real) * threshold⁻¹ := by
+    have h1 : Finset.univ.sum (fun i => (x i)⁻¹) ≤ Finset.univ.sum (fun _ => threshold⁻¹) :=
+      Finset.sum_le_sum (fun i _ => hinv i)
+    have h2 : Finset.univ.sum (fun _ : Fin n => threshold⁻¹) = (n:Real) * threshold⁻¹ := by
+      simp
+    exact h2 ▸ h1
+  have hSpos : 0 < Finset.univ.sum (fun i => (x i)⁻¹) := by
+    haveI : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
+    exact Finset.sum_pos (fun i _ => inv_pos.2 (hx i)) Finset.univ_nonempty
+  have hge : threshold ≤ (n:Real) / Finset.univ.sum (fun i => (x i)⁻¹) := by
+    rw [le_div_iff₀ hSpos]
+    calc threshold * Finset.univ.sum (fun i => (x i)⁻¹)
+        ≤ threshold * ((n:Real) * threshold⁻¹) := mul_le_mul_of_nonneg_left hS_le (le_of_lt ht)
+      _ = (n:Real) * (threshold * threshold⁻¹) := by ring
+      _ = (n:Real) := by rw [mul_inv_cancel₀ (ne_of_gt ht), mul_one]
   linarith
 
 end Lutar.Innovations.Round5
