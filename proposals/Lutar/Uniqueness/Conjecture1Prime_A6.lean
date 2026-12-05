@@ -104,7 +104,7 @@ def Conjecture1Prime : Prop :=
     estate's closed uniqueness machinery (Steps 1–3 in the file header). The
     classical proof sketch (Aczél 1966 §6.4, HLP §2.18) supplies the mathematics;
     the Lean formalization is future work, honestly left open here. -/
-theorem A6_to_Separability {k : ℕ} (hk : 0 < k)
+def A6_to_Separability {k : ℕ} (hk : 0 < k)
     (Φ : Aggregator k) (hL : LutarAxioms Φ)
     (hB : Bisymmetric Φ) (hS : SliceStrictMono Φ) :
     SeparableAssumptions Φ := by
