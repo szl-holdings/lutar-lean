@@ -1,3 +1,18 @@
+/-
+## Current status of the legacy proof route
+
+| Declaration | Current status |
+|---|---|
+| `monotone_additive_linear` | Closed by the imported Round13 proof |
+| `lutar_is_geomean` | One executable placeholder; unconditional statement false under A1–A5 |
+| `lutar_unique` | Depends on the unresolved unconditional declaration |
+
+The former two-placeholder estimate and claim of a correct unconditional proof
+are historical errors. They must not be read as a remaining proof-engineering plan.
+The conditional Round13 and Theorem-U results retain their explicit hypotheses.
+Commentary reconciled 2026-11-16; declaration signatures and proof terms unchanged.
+-/
+
 -- Lutar/Innovations/round9/CauchyNDClosure.lean
 -- CAUCHY_ND CLOSURE — integration scaffold for the Λ-uniqueness Conjecture 1 (NOT a theorem).
 -- Doctrine v11 LOCKED 749/14/163. Λ = Conjecture 1 (NOT a theorem).
