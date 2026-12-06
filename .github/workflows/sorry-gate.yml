@@ -20,6 +20,17 @@ jobs:
       # lean_numbers.py accounting). The UNVERIFIED proposals/ scratch mirror is
       # excluded but reported (EXCLUDED_PROPOSALS_SORRIES) so nothing is hidden.
       # The one pin: the gate and scoreboard.py both read it (SORRIES.md states it).
+      # 2026-12-04: 51 -> 55 disclosed bump for the Lutar/Knot/Bracket.lean
+      # frontier scaffold (4 tracked sorries, NOT in lake build; SORRIES.md log).
+      # 2026-12-04: 55 -> 52 ratchet DOWN (LAP 62): Lutar/Knot/Bracket.lean
+      # retires 3 of its 4 tracked sorries (canonicalize, canonicalize_sound,
+      # and kink_R1 restated honestly over canonicalize and PROVED by kernel
+      # computation); bracket_addCircle remains tracked (SORRIES.md log).
+      # 2026-12-04: 52 -> 51 ratchet DOWN (LAP 63): Lutar/Knot/Bracket.lean
+      # retires its LAST tracked sorry: bracket_addCircle is DELETED and
+      # replaced by bracket_addCircle_eval, PROVED in evaluation form under
+      # the honest side condition a * ainv = 1 (the raw monomial-bag statement
+      # was not honest; the module is now SORRY-FREE; SORRIES.md log).
       SORRY_BASELINE: "51"
     steps:
       - name: Checkout
