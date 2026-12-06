@@ -2,11 +2,12 @@
   "schema": "szl.lean_numbers/v1",
   "repo": "szl-holdings/lutar-lean",
   "ref": "main",
-  "sha": "29e2154d8a4d62876c462fe685b536d426dc0217",
-  "measured_at_utc": "2026-12-05T10:39:52Z",
+  "sha": "3e0cf21c02901c8cf4517b9c5dd73560ffb9e39d",
+  "measured_at_utc": "2026-12-06T16:23:25Z",
   "method": "see .github/scripts/lean_numbers.py docstring (fixed grep-equivalent regexes)",
   "numbers": {
-    "declarations": 1470,    "axioms_raw": 26,
+    "declarations": 1473,
+    "axioms_raw": 26,
     "axioms_unique": 25,
     "axiom_names": [
       "A6'_block_consistent",
@@ -36,8 +37,8 @@
       "sha256_collision_resistant"
     ],
     "sorries_raw": 303,
-    "sorries_noncomment": 249,
+    "sorries_noncomment": 252,
     "sorries_putnam": 48,
-    "sorries_baseline": 252
+    "sorries_baseline": 255
   }
 }
