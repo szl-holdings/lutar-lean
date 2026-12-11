@@ -1,12 +1,12 @@
 {
   "schema": "szl.lean_numbers/v1",
   "repo": "szl-holdings/lutar-lean",
-  "ref": "main",
-  "sha": "3e0cf21c02901c8cf4517b9c5dd73560ffb9e39d",
-  "measured_at_utc": "2026-12-06T16:23:25Z",
+  "ref": "ops22/estate-loop-v1",
+  "sha": "068e354244bfdde721333efd5cb514772ab902fd",
+  "measured_at_utc": "2026-12-11T14:40:00Z",
   "method": "see .github/scripts/lean_numbers.py docstring (fixed grep-equivalent regexes)",
   "numbers": {
-    "declarations": 1473,
+    "declarations": 1495,
     "axioms_raw": 26,
     "axioms_unique": 25,
     "axiom_names": [
