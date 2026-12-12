@@ -107,6 +107,8 @@ import Lutar.Khipu.NumericStability
 -- `opaque` constant); kernel depends only on `propext`. The locked-proven count
 -- STAYS 8 {F1,F4,F7,F11,F12,F18,F19,F22} until a human deliberately promotes it.
 import Lutar.Khipu.MerkleFunctor
+-- estate-loop: verified lap-loop model (OPS22C #421 absorption; standalone-verified, CI verifies here)
+import Lutar.EstateLoop
 -- PURIQ proved-formula pack (zero sorry, Mathlib-free): F1/F11/F12/F18/F19
 -- (original sprint) + F4/F7/F22 (append-only/DAG/FIFO sprint 2026-06-04). Wiring
 -- this into `lake build` makes CI kernel-check every PROVED PURIQ formula. The 15
