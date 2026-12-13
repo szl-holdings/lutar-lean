@@ -35,6 +35,10 @@
 
 ---
 
+## Scope and data boundary
+
+The repository is a Lean 4 library for SZL governance mathematics. Whether it is non-clinical or synthetic-only, and whether it accepts patient data or PHI, is UNKNOWN.
+
 ## What this is
 
 **lutar-lean** is the Lean 4 library that formally underwrites SZL's governance math. It defines the **Λ aggregator** (a geometric-mean trust score over four axes — provenance, containment, coherence, convergence), states the axiom system `LutarAxioms` (A1–A5), and machine-checks the theorems that the runtime relies on: aggregator bounds, monotonicity, permutation-invariance, hash-chain tamper-evidence, conformal coverage, and quorum agreement.
@@ -181,3 +185,12 @@ Space, `SZLHOLDINGS/lambda-aggregator-live`. That Space is no longer published o
 ## Commercial support
 
 lutar-lean is open source under Apache-2.0. Commercial licensing, dedicated support, and governed-AI estate integration are available through SZL Holdings - contact stephenlutar2@gmail.com. Sponsor development at https://github.com/sponsors/stephenlutar2-hash.
+
+
+
+## What this is NOT
+
+- It does not establish every SZL claim as locked-proven; claims may instead be experimental/conditional or conjectures.
+- It does not have more than eight locked-proven formulas. The exact set is `F1, F4, F7, F11, F12, F18, F19, F22`.
+- `Lutar.Wave8.AxiomDisclosure.locked_count_eight` is not linked to the proofs themselves; it checks only the length of the hand-written `lockedDisclosed` list in `Wave8/AxiomDisclosure.lean`.
+- The locked formulas are not axiom-free; they use only `[propext, Classical.choice, Quot.sound]`.
