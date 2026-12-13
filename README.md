@@ -35,6 +35,10 @@
 
 ---
 
+## Scope and data boundary
+
+lutar-lean is a Lean 4 and Mathlib library for machine-checked proofs of the Λ aggregator, audit-fiber invariants, and receipt/consensus theorems. The excerpt does not establish that the repository is non-clinical or not for clinical use. No patient-data, PHI, or synthetic-only policy is stated; those data boundaries are UNKNOWN.
+
 ## What this is
 
 **lutar-lean** is the Lean 4 library that formally underwrites SZL's governance math. It defines the **Λ aggregator** (a geometric-mean trust score over four axes — provenance, containment, coherence, convergence), states the axiom system `LutarAxioms` (A1–A5), and machine-checks the theorems that the runtime relies on: aggregator bounds, monotonicity, permutation-invariance, hash-chain tamper-evidence, conformal coverage, and quorum agreement.
@@ -181,3 +185,12 @@ Space, `SZLHOLDINGS/lambda-aggregator-live`. That Space is no longer published o
 ## Commercial support
 
 lutar-lean is open source under Apache-2.0. Commercial licensing, dedicated support, and governed-AI estate integration are available through SZL Holdings - contact stephenlutar2@gmail.com. Sponsor development at https://github.com/sponsors/stephenlutar2-hash.
+
+
+
+## What this is NOT
+
+- The locked tier is not broader than eight formulas: `F1`, `F4`, `F7`, `F11`, `F12`, `F18`, `F19`, and `F22`.
+- Experimental or conditional results are not unconditional locked proofs; they depend on explicit hypotheses. Conjectures are not locked theorems.
+- The locked proofs are not axiom-free. They are zero-`sorry` and use only `propext`, `Classical.choice`, and `Quot.sound`.
+- `Lutar.Wave8.AxiomDisclosure.locked_count_eight` does not verify the proofs themselves. It checks only the length of the hand-written `lockedDisclosed` list in `Wave8/AxiomDisclosure.lean` and is not linked to those proofs.
