@@ -1,0 +1,218 @@
+# Consolidated 2026-12-16 from szl-holdings/lean-kernel (.github/workflows/kernel-build-verify.yml).
+# Runs only when kernel-app/ or this workflow changes. Builds the image locally; it pushes nothing.
+# Kernel build + reproducible-verification gate.
+#
+# WHAT: docker-builds the lean-kernel image exactly as it ships, then runs a
+#       minimal-but-real Lean/Lake verification *inside* that freshly built
+#       image:
+#         1. the toolchain runs            (elan / lean / lake --version)
+#         2. the kernel actually compiles  (`lake build` of the Mathlib-free
+#            PutnamShowcase library — real, zero-`sorry`, kernel-checked Lean)
+#         3. Mathlib loads & checks        (compile a tiny file that imports a
+#            Mathlib module and proves a trivial theorem, against the warmed
+#            pinned cache)
+#
+# WHY:  the Dockerfile pins a base OS tag and immutable OCI index digest
+#       (now ubuntu:26.04). A base-OS bump can
+#       silently break the prebuilt elan/Lean binaries (glibc), apt package
+#       availability, or the Mathlib cache load path. This gate rebuilds the
+#       image from whatever base the PR proposes and proves the toolchain still
+#       compiles, so the OS major can be retried with confidence.
+#
+# ENFORCEMENT: `build-verify` is a REQUIRED status check on `main`. A required
+#       check must report on EVERY pull request or it deadlocks PRs that don't
+#       match a path filter (skipped-but-required trap). So this workflow runs on
+#       *every* PR and always reports the `build-verify` context. The expensive
+#       docker build + Lean compile only runs when kernel-relevant files actually
+#       change; PRs that touch nothing kernel-related pass honestly and fast
+#       (there is genuinely nothing to verify), rather than faking green or
+#       hanging forever.
+#
+# HONEST SCOPE: this does not re-run the whole proof library (that is the live
+#       kernel's job at runtime via /api/lean/build). It proves the *toolchain*
+#       is intact on the chosen base OS: a real core build + a real Mathlib
+#       load. If the Mathlib cache is genuinely unavailable the Mathlib step
+#       fails loud rather than faking green or compiling for hours.
+name: kernel-app-build-verify
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "kernel-app/**"
+      - ".github/workflows/kernel-app-build-verify.yml"
+  pull_request:
+    paths:
+      - "kernel-app/**"
+      - ".github/workflows/kernel-app-build-verify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kernel-app-build-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        # Consolidated 2026-12-16 from szl-holdings/lean-kernel: the kernel app
+        # now lives in kernel-app/ of lutar-lean.
+        working-directory: kernel-app
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          # Pull requests must build the signed source head, not GitHub's
+          # synthetic merge ref. Push/dispatch events use their event SHA.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          # Full history so we can diff the PR base..head to decide whether any
+          # kernel-relevant file changed.
+          fetch-depth: 0
+
+      - name: Verify exact event source checkout
+        env:
+          EXPECTED_CHECKOUT_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          ACTUAL_CHECKOUT_SHA="$(git rev-parse HEAD)"
+          echo "expected source SHA: $EXPECTED_CHECKOUT_SHA"
+          echo "actual checkout SHA: $ACTUAL_CHECKOUT_SHA"
+          test "$ACTUAL_CHECKOUT_SHA" = "$EXPECTED_CHECKOUT_SHA"
+          echo "VERIFIED_WORKFLOW_SOURCE_HEAD: lutar-lean@$ACTUAL_CHECKOUT_SHA"
+
+      - name: Verify immutable base and source pin contract
+        run: python3 tests/test_dockerfile_source_pins.py
+
+      # Decide whether the expensive image build + Lean verification is needed.
+      # Non-PR events (push to main, manual dispatch) always run the full verify.
+      # For PRs, only kernel-relevant changes trigger the heavy path; everything
+      # else reports `build-verify` green honestly (nothing to verify).
+      - name: Detect kernel-relevant changes
+        id: changes
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            echo "event '${{ github.event_name }}': running full verification."
+            exit 0
+          fi
+          BASE="${{ github.event.pull_request.base.sha }}"
+          HEAD="${{ github.event.pull_request.head.sha }}"
+          echo "diffing $BASE..$HEAD"
+          git cat-file -e "$BASE^{commit}"
+          git cat-file -e "$HEAD^{commit}"
+          CHANGED="$(git diff --name-only --no-renames "$BASE" "$HEAD")"
+          echo "changed files:"; echo "$CHANGED"
+          if printf '%s\n' "$CHANGED" | grep -E '^(kernel-app/(Dockerfile|requirements\.txt|start\.sh|nginx\.conf|app/|data/|tests/)|\.github/workflows/kernel-app-build-verify\.yml)' >/dev/null; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            echo "kernel-relevant files changed -> full verification."
+          else
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+            echo "no kernel-relevant files changed -> nothing to verify (PASS)."
+          fi
+
+      - name: Verify pinned lutar-lean commit is on protected main
+        id: lutar-provenance
+        if: steps.changes.outputs.relevant == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t LUTAR_PINS < <(sed -nE 's/^ENV[[:space:]]+LUTAR_COMMIT="?([0-9a-f]{40})"?[[:space:]]*$/\1/p' Dockerfile)
+          test "${#LUTAR_PINS[@]}" -eq 1
+          LUTAR_COMMIT="${LUTAR_PINS[0]}"
+          PROVENANCE_DIR="$(mktemp -d)"
+          trap 'rm -rf "$PROVENANCE_DIR"' EXIT
+          git -C "$PROVENANCE_DIR" init --quiet
+          git -C "$PROVENANCE_DIR" remote add origin https://github.com/szl-holdings/lutar-lean.git
+          git -C "$PROVENANCE_DIR" fetch --quiet --no-tags --filter=blob:none origin refs/heads/main:refs/remotes/origin/main
+          LUTAR_MAIN_HEAD="$(git -C "$PROVENANCE_DIR" rev-parse refs/remotes/origin/main)"
+          git -C "$PROVENANCE_DIR" cat-file -e "$LUTAR_COMMIT^{commit}"
+          git -C "$PROVENANCE_DIR" merge-base --is-ancestor "$LUTAR_COMMIT" refs/remotes/origin/main
+          echo "lutar_commit=$LUTAR_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "lutar_main_head=$LUTAR_MAIN_HEAD" >> "$GITHUB_OUTPUT"
+          echo "VERIFIED_PROTECTED_MAIN_ANCESTRY: lutar-lean@$LUTAR_COMMIT <= main@$LUTAR_MAIN_HEAD"
+
+      # The image bakes the full pinned Mathlib olean cache, which is several GB.
+      # Reclaim the big preinstalled toolchains the runner ships so the build
+      # never fails on "no space left on device".
+      - name: Free disk space
+        if: steps.changes.outputs.relevant == 'true'
+        run: |
+          set -x
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          sudo docker image prune -af || true
+          df -h /
+
+      - name: Build kernel image
+        if: steps.changes.outputs.relevant == 'true'
+        run: |
+          docker build -t lean-kernel:ci .
+
+      - name: Verify in-image lutar-lean source identity
+        if: steps.changes.outputs.relevant == 'true'
+        shell: bash
+        run: |
+          docker run --rm \
+            -e EXPECTED_LUTAR_COMMIT="${{ steps.lutar-provenance.outputs.lutar_commit }}" \
+            -e OBSERVED_LUTAR_MAIN_HEAD="${{ steps.lutar-provenance.outputs.lutar_main_head }}" \
+            lean-kernel:ci bash -lc '
+              set -euo pipefail
+              REPO="${LUTAR_REPO:-/opt/lutar-lean}"
+              ACTUAL_LUTAR_COMMIT="$(git -C "$REPO" rev-parse HEAD)"
+              test "$LUTAR_COMMIT" = "$EXPECTED_LUTAR_COMMIT"
+              test "$ACTUAL_LUTAR_COMMIT" = "$EXPECTED_LUTAR_COMMIT"
+              printf "VERIFIED_PROTECTED_MAIN_ANCESTRY: lutar-lean@%s <= main@%s\n" \
+                "$ACTUAL_LUTAR_COMMIT" "$OBSERVED_LUTAR_MAIN_HEAD"
+              printf "VERIFIED_SOURCE_HEAD: lutar-lean@%s\n" "$ACTUAL_LUTAR_COMMIT"
+            '
+
+      # Real verification, executed inside the freshly built image so it runs on
+      # the exact base OS the Dockerfile selected.
+      - name: Verify Lean/Lake toolchain compiles on this base OS
+        if: steps.changes.outputs.relevant == 'true'
+        run: |
+          docker run --rm lean-kernel:ci bash -lc '
+            set -euo pipefail
+            export PATH="/root/.elan/bin:${PATH}"
+            REPO="${LUTAR_REPO:-/opt/lutar-lean}"
+            cd "$REPO"
+
+            echo "== base OS =="
+            . /etc/os-release && echo "$PRETTY_NAME"
+
+            echo "== toolchain runs =="
+            elan --version
+            lean --version
+            lake --version
+            echo "pinned toolchain: $(cat lean-toolchain)"
+
+            echo "== core kernel smoke: build the Mathlib-free PutnamShowcase library =="
+            # PutnamShowcase is core-Lean only (no Mathlib imports): a real,
+            # zero-sorry, kernel-checked build that exercises elan + lake + lean
+            # + the kernel itself on this base OS, fast and network-free.
+            lake build PutnamShowcase
+
+            echo "== Mathlib load smoke =="
+            # Make sure the pinned Mathlib oleans are materialized (the image
+            # bakes them; this re-check is idempotent and fast when present).
+            lake exe cache get >/dev/null 2>&1 || echo "WARN: cache re-fetch incomplete; relying on baked oleans"
+            printf "import Mathlib.Data.Nat.Basic\n\nexample : 2 + 2 = 4 := by decide\n\ntheorem smoke_add_comm (a b : Nat) : a + b = b + a := Nat.add_comm a b\n" > /tmp/Smoke.lean
+            echo "-- Smoke.lean --"; cat /tmp/Smoke.lean
+            # `lake env lean` resolves imports against the built/cached oleans on
+            # LEAN_PATH. If the Mathlib olean is absent this fails fast with an
+            # import error (it does NOT silently compile Mathlib from source).
+            lake env lean /tmp/Smoke.lean
+
+            echo "VERIFIED: Lean + Mathlib toolchain compiles on $(. /etc/os-release && echo "$PRETTY_NAME")"
+          '
+
+      - name: No kernel-relevant changes
+        if: steps.changes.outputs.relevant != 'true'
+        run: |
+          echo "No Dockerfile/app/data/toolchain changes in this PR."
+          echo "kernel-build-verify has nothing to rebuild — reporting PASS."
