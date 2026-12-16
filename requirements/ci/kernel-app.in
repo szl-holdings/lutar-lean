@@ -1,0 +1,9 @@
+# Hash-locked closure for .github/workflows/kernel-app-build-verify.yml: the
+# kernel-app unit tests (consolidated 2026-12-16 from szl-holdings/lean-kernel).
+# The FastAPI and uvicorn pins match kernel-app/requirements.txt, which the image
+# installs. Recompile after editing this file:
+#   uv pip compile --generate-hashes --universal --python-version 3.12 \
+#     requirements/ci/kernel-app.in -o requirements/ci/kernel-app.txt
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+pytest
