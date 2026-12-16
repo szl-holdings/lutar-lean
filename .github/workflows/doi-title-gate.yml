@@ -39,29 +39,62 @@ jobs:
             # -L/--location is REQUIRED: doi.org returns 302 to the Zenodo
             # record; without following the redirect the check sees 302 and
             # fails. (CTO C1: concept DOI zenodo.19944926 302-not-followed.)
+            # curl failures must not abort the script under bash -e (a bare
+            # timeout used to exit 28 before any error was printed).
             doi_status=$(curl -sSL -o /dev/null -w "%{http_code}" \
-              --max-time 15 \
-              "https://doi.org/10.5281/zenodo.$id" 2>&1)
-            if [[ "$doi_status" != 2* ]]; then
+              --max-time 20 --retry 2 --retry-all-errors \
+              "https://doi.org/10.5281/zenodo.$id" 2>/dev/null) || true
+            [ -n "$doi_status" ] || doi_status=000
+            if [[ "$doi_status" == 2* ]]; then
+              echo "doi.org status: $doi_status ✓"
+            elif [[ "$doi_status" == "000" || "$doi_status" == "403" || "$doi_status" == "429" || "$doi_status" == 5* ]]; then
+              # The landing page (Zenodo) is unreachable or bot-blocking from
+              # this runner. That is not evidence the DOI is unregistered, so
+              # verify registration through the doi.org Handle API instead.
+              # A DOI that is not registered (Handle responseCode != 1) or a
+              # 404 still FAILS the gate.
+              echo "::warning::doi.org landing page returned HTTP $doi_status for zenodo.$id; falling back to the doi.org Handle API"
+              handle_json=$(curl -sS --max-time 20 --retry 2 --retry-all-errors \
+                "https://doi.org/api/handles/10.5281/zenodo.$id" 2>/dev/null) || handle_json=""
+              if [ "$(echo "$handle_json" | jq -r '.responseCode // 0' 2>/dev/null)" != "1" ]; then
+                echo "::error::DOI-RESOLVE FAILURE: zenodo.$id — doi.org landing page HTTP $doi_status and Handle API did not confirm registration"
+                fail=1
+                echo "::endgroup::"
+                continue
+              fi
+              echo "doi.org Handle API: registered ✓ (landing page HTTP $doi_status)"
+            else
               echo "::error::DOI-RESOLVE FAILURE: zenodo.$id — doi.org returned HTTP $doi_status (expected 2xx)"
               fail=1
               echo "::endgroup::"
               continue
             fi
-            echo "doi.org status: $doi_status ✓"
 
-            # Step 2: Fetch Zenodo API metadata
-            meta=$(curl -sSL --max-time 15 "https://zenodo.org/api/records/$id")
-            http_ok=$(echo "$meta" | jq -e '.id' > /dev/null 2>&1 && echo "yes" || echo "no")
-            if [ "$http_ok" != "yes" ]; then
-              echo "::error::DOI-API FAILURE: zenodo.$id — Zenodo API returned no record"
-              fail=1
-              echo "::endgroup::"
-              continue
+            # Step 2: Fetch registered metadata. Zenodo API first; if it is
+            # unreachable or returns no record, fall back to DataCite (the DOI
+            # registration agency for 10.5281), which holds the same title and
+            # version. Title/version claims are checked identically either way.
+            meta=$(curl -sSL --max-time 20 --retry 2 --retry-all-errors \
+              "https://zenodo.org/api/records/$id" 2>/dev/null) || meta=""
+            if echo "$meta" | jq -e '.id' > /dev/null 2>&1; then
+              src="Zenodo"
+              title=$(echo "$meta" | jq -r '.metadata.title // "MISSING"')
+              ver=$(echo  "$meta" | jq -r '.metadata.version // "MISSING"')
+            else
+              echo "::warning::Zenodo API returned no record for zenodo.$id; falling back to DataCite"
+              meta=$(curl -sSL --max-time 20 --retry 2 --retry-all-errors \
+                "https://api.datacite.org/dois/10.5281/zenodo.$id" 2>/dev/null) || meta=""
+              if ! echo "$meta" | jq -e '.data.id' > /dev/null 2>&1; then
+                echo "::error::DOI-API FAILURE: zenodo.$id — neither Zenodo nor DataCite returned a record"
+                fail=1
+                echo "::endgroup::"
+                continue
+              fi
+              src="DataCite"
+              title=$(echo "$meta" | jq -r '.data.attributes.titles[0].title // "MISSING"')
+              ver=$(echo  "$meta" | jq -r '.data.attributes.version // "MISSING"')
             fi
-
-            title=$(echo "$meta" | jq -r '.metadata.title // "MISSING"')
-            ver=$(echo  "$meta" | jq -r '.metadata.version // "MISSING"')
+            echo "  metadata source: $src"
             echo "  title:   $title"
             echo "  version: $ver"
 
