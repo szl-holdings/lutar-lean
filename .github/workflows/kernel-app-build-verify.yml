@@ -87,11 +87,16 @@ jobs:
       - name: Verify immutable base and source pin contract
         run: python3 tests/test_dockerfile_source_pins.py
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
       - name: Kernel app unit tests
+        working-directory: .
         run: |
           set -euo pipefail
-          python3 -m pip install --disable-pip-version-check -r requirements.txt pytest
-          python3 -m pytest -q tests
+          python -m pip install --disable-pip-version-check --require-hashes -r requirements/ci/kernel-app.txt
+          python -m pytest -q kernel-app/tests
 
       # Decide whether the expensive image build + Lean verification is needed.
       # Non-PR events (push to main, manual dispatch) always run the full verify.
