@@ -44,10 +44,18 @@ Trust in governed AI shouldn't require trusting a vendor's word. This kernel let
 ## ⚡ Quick start (30 seconds)
 
 ```bash
-git clone https://github.com/szl-holdings/lean-kernel.git
-cd lean-kernel
-make quickstart   # or: see docs.szlholdings.com/quickstart
+git clone https://github.com/szl-holdings/lutar-lean.git
+cd lutar-lean
+# unit tests (same commands as the kernel-app-build-verify workflow)
+python -m pip install --require-hashes -r requirements/ci/kernel-app.txt
+python -m pytest -q kernel-app/tests
+# build and run the kernel browser image locally (serves on :7860)
+docker build -t kernel-app:local kernel-app
+docker run --rm -p 7860:7860 kernel-app:local
 ```
+
+This directory is the maintained home of the kernel browser. Open issues and
+pull requests against [szl-holdings/lutar-lean](https://github.com/szl-holdings/lutar-lean).
 
 ## 🔍 How it works
 
