@@ -136,7 +136,11 @@ jobs:
           test "${#LUTAR_PINS[@]}" -eq 1
           LUTAR_COMMIT="${LUTAR_PINS[0]}"
           PROVENANCE_DIR="$(mktemp -d)"
-          trap 'rm -rf "$PROVENANCE_DIR"' EXIT
+          # Cleanup of the scratch clone must never fail a completed
+          # verification: under set -e a transient "Directory not empty" from
+          # rm (git background maintenance racing the delete) would turn a
+          # VERIFIED ancestry result into exit 1. The checks below are unchanged.
+          trap 'rm -rf "$PROVENANCE_DIR" 2>/dev/null || true' EXIT
           git -C "$PROVENANCE_DIR" init --quiet
           git -C "$PROVENANCE_DIR" remote add origin https://github.com/szl-holdings/lutar-lean.git
           git -C "$PROVENANCE_DIR" fetch --quiet --no-tags --filter=blob:none origin refs/heads/main:refs/remotes/origin/main
