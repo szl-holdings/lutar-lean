@@ -18,6 +18,14 @@ Runs under pytest and directly (``python3 tests/test_verify_receipt.py``).
 from __future__ import annotations
 
 import importlib.util
+import unittest
+
+try:  # The kernel app needs FastAPI; the repo-wide Python gate does not install it.
+    import fastapi  # noqa: F401
+except ModuleNotFoundError:  # pragma: no cover - exercised only without kernel-app deps
+    raise unittest.SkipTest(
+        "fastapi not installed; kernel-app-build-verify runs these with kernel-app/requirements.txt"
+    )
 import math
 import os
 import sys
