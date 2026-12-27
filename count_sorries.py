@@ -5,9 +5,10 @@ Usage: python3 count_sorries.py [ROOT] [BASELINE]
 Prints per-file counts and TOTAL_SORRIES=N. Exit 1 if N > BASELINE.
 Comments (-- line, /- block -/) are stripped before counting.
 
-Scope: the baseline counts the COMPILED corpus only — i.e. the same scope the
-canonical number-accounting (.github/scripts/lean_numbers.py) uses. The
-`proposals/` directory is an UNVERIFIED, NOT-compiled, NOT-in-`lake build`
+Scope: scan .lean files under ROOT, skipping paths filtered by scan().
+This lexical gate does not determine membership in the Lean build. Its
+paths and comment handling differ from .github/scripts/lean_numbers.py.
+The `proposals/` directory is an UNVERIFIED, NOT-compiled, NOT-in-`lake build`
 scratch mirror of corpus files: it holds LLM-generated candidate proofs staged
 for PhD review + diff against the originals (see proposals/INDEX.md, PR #244).
 Those mirror copies still carry the originals' `sorry`s, so counting them would

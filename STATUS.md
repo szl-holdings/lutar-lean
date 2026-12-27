@@ -2,18 +2,37 @@
 
 **Historical snapshot:** 2026-06-12; locked Doctrine v11 at `c7c0ba17`.
 **Historical locked counts:** 749 declarations / 14 unique axioms / 163 tracked sorries.
-**Not a current estate census.** For a newer, distinct whole-repository lexical inventory,
-read `.github/data/lean_numbers.json` at its recorded source commit. The
-2026-11-19 measured snapshot (`db4bfbc...`) records 1,410 declarations,
-25 unique declared axiom names and 251 non-comment `sorry` occurrences.
-These counts concern different scopes and do not say 1,410 theorems are proven.
+
+## How to read the counts
+
+| Record | What it measures |
+|---|---|
+| 163 on 12 June 2026 | Historical Doctrine v11 snapshot above. |
+| [Sorry gate](.github/workflows/sorry-gate.yml) | `SORRY_BASELINE` is the maximum allowed by CI. The [scoreboard](SORRIES.md) records **51** on 4 December 2026 and separately reports three excluded proposal tokens. The old baseline of 67 is historical. |
+| [Lexical inventory](.github/data/lean_numbers.json) | The snapshot for `068e3542` on 11 December 2026 recorded 1,515 declarations, 25 unique declared axiom names and 252 occurrences in the `sorries_noncomment` field. |
+
+The [gate scanner](count_sorries.py) strips block and line comments before
+counting tokens and excludes the top-level `proposals/` mirror. It walks
+source files independently of the Lean import graph. The
+[inventory script](.github/scripts/lean_numbers.py) uses a different set of paths and a
+line-based comment filter. Neither metric is a count of proved theorems.
+For the current CI limit, read the workflow pin.
+
+### Hoeffding tail bound
+
+[`hoeffding_mgf_tail_bound`](Lutar/PACBayes.lean#L393-L423) gives a
+one-sided bound conditional on the declared
+[`MomentSubGaussian` axiom](Lutar/PACBayes.lean#L233).
+A proof without `sorry` can still use this assumption. The Python helper
+`hoeffding_tail` computes a capped two-sided expression, which requires a
+separate correspondence argument.
 
 ---
 
 ## What's Live
 
 - **Lean 4 proof kernel** — formal proofs of the Λ aggregator
-- **Historical locked-v11 numbers only** — 749 declarations / 14 unique axioms (15 raw, 1 duplicate) / 163 tracked sorries (112 baseline + 51 Putnam); see the newer inventory for repo-wide counts.
+- **Historical locked-v11 numbers only** — 749 declarations / 14 unique axioms (15 raw, 1 duplicate) / 163 tracked sorries (112 baseline + 51 Putnam); see the scope table above for later measurements.
 - **Replay hash** — c7c0ba17
 - **`lean_numbers.py`** — CI script regenerates canonical numbers on every push
 - **CITATION.cff** — citable, ORCID 0009-0001-0110-4173
