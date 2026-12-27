@@ -2,12 +2,12 @@
 
 _Updated 2026-12-04 UTC_
 
-- Open `sorry` in the compiled corpus (comment-stripped): **51**
+- Open `sorry` in the gate scan (comment-stripped): **51**
 - Pinned baseline: **51** (no-increase gate)
 - Target: **0** (sorry-free)
 - Excluded `proposals/` scratch mirror (UNVERIFIED, not in `lake build`): **3** — disclosed, not gated (see proposals/INDEX.md)
 
-CI (`sorry-gate`) rejects any change that increases the COMPILED-corpus count above the pinned baseline. The `proposals/` mirror holds LLM candidate proofs staged for PhD review; its sorries are reported here but excluded from the gate because they duplicate corpus originals already inside the baseline.
+CI (`sorry-gate`) rejects any change that increases the gate count above the pinned baseline. The `proposals/` mirror holds LLM candidate proofs staged for PhD review; its sorries are reported here but excluded from the gate because they duplicate corpus originals already inside the baseline.
 
 ## Baseline change log
 
