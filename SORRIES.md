@@ -1,15 +1,28 @@
 # Sorry Scoreboard
 
-_Updated 2026-12-04 UTC_
+_Updated 2026-12-28 UTC_
 
-- Open `sorry` in the gate scan (comment-stripped): **51**
-- Pinned baseline: **51** (no-increase gate)
+- Open `sorry` in the gate scan (comment-stripped): **48**
+- Pinned baseline: **48** (no-increase gate)
 - Target: **0** (sorry-free)
 - Excluded `proposals/` scratch mirror (UNVERIFIED, not in `lake build`): **3** — disclosed, not gated (see proposals/INDEX.md)
 
 CI (`sorry-gate`) rejects any change that increases the gate count above the pinned baseline. The `proposals/` mirror holds LLM candidate proofs staged for PhD review; its sorries are reported here but excluded from the gate because they duplicate corpus originals already inside the baseline.
 
 ## Baseline change log
+
+- **51 → 48** (2026-12-28, kernel-rejection repair, branch under review): the scan
+  found 50 on `main` at `096d2bf`, one below the pin. Two obligations close here:
+  - `Lutar/PACBayes/MadhavaBound.lean`: the arctangent series remainder
+    (`madhava_arctan_remainder`) is PROVED, zero new axioms.
+  - `Lutar/Innovations/round10/PhysicsGaugeSymmetry.lean`: `A5_not_forced_by_A1_A4`
+    is RESTATED, then proved. It was stated over `LutarAxioms`, which has contained
+    A5 since 2026-06-02, so the old statement had become false. The new one is over
+    A1-A4 alone, with an explicit witness (`skewMean`).
+
+  Thirteen other `sorry` were already inside this count but in files the kernel
+  rejected, so no axiom census could see them. Those files compile again. The
+  census sees thirteen more holes; the corpus has none it did not have before.
 
 - **52 → 51** (2026-12-04, [#410](https://github.com/szl-holdings/lutar-lean/pull/410) update, branch under review):
   `Lutar/Knot/Bracket.lean` (FRONTIER SCAFFOLD - NOT imported by `Lutar.lean`,
