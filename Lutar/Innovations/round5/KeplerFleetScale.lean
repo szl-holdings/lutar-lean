@@ -6,6 +6,8 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
 namespace Lutar.Innovations.Round5
 
 /-- Kepler-Fleet Scaling CONJECTURE (not theorem):

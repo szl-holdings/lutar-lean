@@ -14,8 +14,8 @@ namespace Lutar.Innovations.Round5
     Mathlib: OrderHom.lfp_eq, OrderHom.lfp_le -/
 theorem ouroboros_kleene_least_fixed_point
     {alpha : Type} [CompleteLattice alpha]
-    (Phi : alpha ->o alpha)
+    (Phi : alpha →o alpha)
     : exists x : alpha, Phi x = x /\ forall y : alpha, Phi y = y -> x <= y := by
-  exact ⟨OrderHom.lfp Phi, OrderHom.lfp_eq Phi, fun y hy => OrderHom.lfp_le Phi hy.le⟩
+  exact ⟨OrderHom.lfp Phi, OrderHom.map_lfp Phi, fun y hy => OrderHom.lfp_le Phi hy.le⟩
 
 end Lutar.Innovations.Round5

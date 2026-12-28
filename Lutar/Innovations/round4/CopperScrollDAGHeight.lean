@@ -9,6 +9,8 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Data.Nat.Notation
+
 namespace Lutar.Innovations.Round4.CopperScrollDAGHeight
 
 /-- Minimal append-only ledger entry: height and optional predecessor index. -/
@@ -27,11 +29,12 @@ theorem copper_scroll_height_monotone (e : LedgerEntry) (h : appendOnlyInvariant
     (hp : e.prevHeight.isSome) :
     e.prevHeight.get hp < e.height := by
   unfold appendOnlyInvariant at h
-  cases heq : e.prevHeight with
-  | none => simp [heq] at hp
+  obtain ⟨height, prev⟩ := e
+  cases prev with
+  | none => simp at hp
   | some ph =>
-    simp [heq] at h
-    simp [heq, Option.get]
+    simp only at h
+    simp only [Option.get_some]
     omega
 
 /-- Genesis entry has height 0. -/

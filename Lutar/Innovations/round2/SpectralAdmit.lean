@@ -1,5 +1,5 @@
 import Mathlib.Tactic
-import Mathlib.Analysis.Matrix
+import Mathlib.Analysis.Matrix.Normed
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 
 namespace Lutar.Innovations.Round2
@@ -22,8 +22,8 @@ theorem spectral_admit_stability_certificate
     (ε : ℝ) (hε : 0 < ε) :
     ∃ (τ : ℝ), τ > 0 ∧ τ < 1 / ε := by
   obtain ⟨gap, hgap_pos, hgap_lt⟩ := h
-  exact ⟨1 / (gap * ε), by positivity, by
-    rw [div_lt_div_iff (mul_pos hgap_pos hε) hε]
-    linarith⟩
+  exact ⟨gap / ε, div_pos hgap_pos hε, by
+    rw [div_lt_div_iff_of_pos_right hε]
+    exact hgap_lt⟩
 
 end Lutar.Innovations.Round2

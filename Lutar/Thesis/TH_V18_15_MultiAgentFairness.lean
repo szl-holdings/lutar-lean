@@ -53,7 +53,7 @@ theorem th_v18_15b_list_termination (agents : List Agent) (fuel : Nat)
 /-- **TH-V18-15c**: The empty list of agents trivially terminates. -/
 theorem th_v18_15c_nil_terminates (fuel : Nat) :
     ∀ a ∈ ([] : List Agent), AgentTerminates a fuel :=
-  fun _ habs => absurd habs (List.not_mem_nil _)
+  fun _ habs => absurd habs List.not_mem_nil
 
 /-- **TH-V18-15d**: Adding one bounded agent to a bounded system preserves boundedness.
     Proof: cases on List membership (head vs tail). -/

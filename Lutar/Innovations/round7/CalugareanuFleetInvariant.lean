@@ -25,7 +25,8 @@ theorem calugareanu (e : RibbonEdge) :
 /-- Linking number is preserved under twist-writhe exchange (supercoiling) -/
 theorem lk_exchange_invariant (e : RibbonEdge) :
     linkingNumber e = linkingNumber ⟨e.twist + 1, e.writhe - 1⟩ := by
-  unfold linkingNumber; ring
+  show e.twist + e.writhe = (e.twist + 1) + (e.writhe - 1)
+  omega
 
 /-- Fleet of 5 flagships: |V| = 5, linking number of empty fleet = 0 -/
 def fleetSize : Nat := 5

@@ -35,9 +35,8 @@
 --   2. `gauge_iff_symmetric : GaugeInvariant Λ ↔ IsSymmetric Λ` — sorry-free;
 --   3. `lutar_gauge_invariant` : the canonical equal-weight geometric mean Λ IS
 --      gauge invariant, hence satisfies A5 — sorry-free;
---   4. `A5_not_forced_by_A1_A4` : the honest record that A5 is NOT a consequence
---      of A1..A4 (witness Φ), with an honest `sorry` on the multi-page witness
---      construction.
+--   4. `A5_not_forced_by_A1_A4` : A5 is NOT a consequence of A1..A4. The witness Φ
+--      is `skewMean`, and every one of the four axioms is proved for it, sorry-free.
 --
 -- PHYSICS PROVENANCE
 --   Gauge principle / indistinguishability ⇒ permutation invariance of
@@ -83,30 +82,6 @@ import Lutar.Axioms
 import Lutar.Invariant
 
 open NNReal BigOperators
-
-/-! ## A3 normalize proof (V14PF-T1 / PhD-Math integrity-remediation 2026-05-28) -/
-
-/-- **a3_normalize_proof** (V14PF-T1).
-The concrete witness `Lutar.Λ k` satisfies the A3 diagonal commitment:
-`Λ k (fun _ => c) = c` for all `c : NNReal` and `k > 0`.
-
-This proves that the new `IsEgyptianExact.A3_normalize` field is not empty:
-the geometric mean witness satisfies it. Together with A1, A2, A4, this is
-the S1 condition required to upgrade `lutar_unique` from Conjecture to Theorem.
-
-Proof (V14PF-T1 Mathlib chain):
-  1. `Finset.prod_const`: `∏_{i ∈ univ} c = c ^ Finset.card univ = c ^ k`.
-  2. `NNReal.rpow_natCast`: `c ^ k = c ^ (k : ℝ)`.
-  3. `NNReal.rpow_mul`: `(c ^ (k : ℝ)) ^ (1/k) = c ^ (k · (1/k)) = c ^ 1`.
-  4. `NNReal.rpow_one`: `c ^ 1 = c`. -/
-theorem a3_normalize_proof (k : ℕ) (hk : 0 < k) (c : NNReal) :
-    Lutar.Λ k (fun _ => c) = c := by
-  simp only [Lutar.Λ, hk.ne', dite_false]
-  rw [Finset.prod_const, Finset.card_fin]
-  rw [← NNReal.rpow_natCast c k, ← NNReal.rpow_mul]
-  simp [hk.ne']
-
-
 
 namespace Lutar.Innovations.Round10.PhysicsGaugeSymmetry
 
@@ -163,22 +138,56 @@ theorem lutar_satisfies_A5 : IsSymmetric (Lutar.Λ k) :=
 
 -- ── 4. The honest non-derivability of A5 from A1..A4 ─────────────────────────
 
-/-- **HONESTY RECORD — A5 is NOT a theorem of A1..A4.** The physics gives a
-*reason to adopt* A5 (gauge invariance) but CANNOT turn A1..A4 into A5. The
-standing witness is the asymmetric weighted geometric mean
-Φ(x) = x₀^(2/3) · x₁^(1/3) on `k = 2`, which satisfies A1..A4 yet violates gauge
-invariance (Φ(2,1) ≠ Φ(1,2)). We *state* the non-derivability as an existence
-claim and mark the witness construction `sorry`: building Φ in NNReal and
-discharging all four axioms is the multi-page functional-analysis exercise the
-round9 siblings could not complete sorry-free (PR #148 / round9
-CauchyNDClosure BLOCKER 2). The load-bearing results of THIS file are the
-POSITIVE bridge (§2–§3), which are sorry-free; this is documentation of the
-limit. -/
+/-- The asymmetric weighted geometric mean `Φ(x) = x₀^(2/3) · x₁^(1/3)` on two axes. -/
+noncomputable def skewMean : Lutar.Aggregator 2 :=
+  fun x => x 0 ^ (2 / 3 : ℝ) * x 1 ^ (1 / 3 : ℝ)
+
+private lemma rpow_thirds (c : NNReal) : c ^ (2 / 3 : ℝ) * c ^ (1 / 3 : ℝ) = c := by
+  rw [← NNReal.rpow_add_of_nonneg c (by norm_num) (by norm_num)]
+  norm_num
+
+theorem skewMean_isMonotone : Lutar.IsMonotone skewMean := fun x y h =>
+  mul_le_mul' (NNReal.rpow_le_rpow (h 0) (by norm_num)) (NNReal.rpow_le_rpow (h 1) (by norm_num))
+
+theorem skewMean_isHomogeneous : Lutar.IsHomogeneous skewMean := by
+  intro c x
+  simp only [skewMean, NNReal.mul_rpow]
+  rw [mul_mul_mul_comm, rpow_thirds]
+
+theorem skewMean_isEgyptianExact : Lutar.IsEgyptianExact 2 skewMean :=
+  ⟨by norm_num, fun c => rpow_thirds c⟩
+
+theorem skewMean_isBounded : Lutar.IsBounded skewMean_isEgyptianExact.k_pos skewMean := by
+  intro x
+  have h : ∀ i, x i ≤ Finset.univ.sup' ⟨⟨0, by norm_num⟩, Finset.mem_univ _⟩ x :=
+    fun i => Finset.le_sup' x (Finset.mem_univ i)
+  calc skewMean x
+      ≤ (Finset.univ.sup' _ x) ^ (2 / 3 : ℝ) * (Finset.univ.sup' _ x) ^ (1 / 3 : ℝ) :=
+        mul_le_mul' (NNReal.rpow_le_rpow (h 0) (by norm_num))
+          (NNReal.rpow_le_rpow (h 1) (by norm_num))
+    _ = _ := rpow_thirds _
+
+theorem skewMean_not_gaugeInvariant : ¬ GaugeInvariant skewMean := by
+  intro h
+  have key := h (Equiv.swap 0 1) ![8, 1]
+  have lt : (8 : NNReal) ^ (1 / 3 : ℝ) < 8 ^ (2 / 3 : ℝ) :=
+    NNReal.rpow_lt_rpow_of_exponent_lt (by norm_num) (by norm_num)
+  simp [skewMean] at key lt
+  exact absurd key lt.ne
+
+/-- **A5 is not a theorem of A1..A4.** The physics gives a *reason to adopt* A5 (gauge
+invariance) but cannot turn A1..A4 into A5: `skewMean` satisfies all four and still tells
+its two axes apart.
+
+Restated 2026-12-28. The earlier form asked for `Lutar.LutarAxioms Λ`, which has contained
+A5 itself since 2026-06-02, so it had become false and its `sorry` could never be paid. This
+form names the four axioms one by one. -/
 theorem A5_not_forced_by_A1_A4 :
-    ∃ Λ : Lutar.Aggregator 2, Lutar.LutarAxioms Λ ∧ ¬ GaugeInvariant Λ := by
-  -- Witness: Φ(x) = x 0 ^ (2/3 : ℝ) * x 1 ^ (1/3 : ℝ).
-  -- A1 ✓ (exponents ≥ 0), A2 ✓ (2/3+1/3 = 1), A3 ✓ (c^(2/3)·c^(1/3)=c),
-  -- A4 ✓ (Hardy–Littlewood–Pólya §2.18), ¬A5 ✓ (Φ(2,1) ≠ Φ(1,2)).
-  sorry
+    ∃ Λ : Lutar.Aggregator 2,
+      (Lutar.IsMonotone Λ ∧ Lutar.IsHomogeneous Λ ∧
+        ∃ A3 : Lutar.IsEgyptianExact 2 Λ, Lutar.IsBounded A3.k_pos Λ) ∧
+      ¬ GaugeInvariant Λ :=
+  ⟨skewMean, ⟨skewMean_isMonotone, skewMean_isHomogeneous, skewMean_isEgyptianExact,
+    skewMean_isBounded⟩, skewMean_not_gaugeInvariant⟩
 
 end Lutar.Innovations.Round10.PhysicsGaugeSymmetry

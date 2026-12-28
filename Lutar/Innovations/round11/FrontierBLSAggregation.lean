@@ -63,7 +63,7 @@ namespace BLS
 
 open scoped BigOperators
 
-/-- Abstract signature group: an additive commutative group `S` that is a module over the
+/- Abstract signature group: an additive commutative group `S` that is a module over the
 scalar ring `R` of secret keys.  `skᵢ • h` is organ `i`'s signature on hashed message
 `h : S`; `•` is the bilinear group action standing in for `[sk] H(m)` in `G₁`. -/
 variable {R : Type} [CommRing R] {S : Type} [AddCommGroup S] [Module R S]

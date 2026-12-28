@@ -20,6 +20,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Data.Rat.Defs
 import Mathlib.Data.Rat.Lemmas
 import Mathlib.Algebra.Field.Rat
+import Mathlib.Algebra.Order.Field.Basic
 
 namespace Lutar.Thesis.Egyptian
 

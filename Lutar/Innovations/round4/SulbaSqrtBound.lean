@@ -10,6 +10,9 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Data.Rat.Defs
+import Mathlib.Tactic.NormNum
+
 namespace Lutar.Innovations.Round4.SulbaSqrtBound
 
 /-- The Sulba Sutra approximation to √2. -/
@@ -17,27 +20,27 @@ def sulbaSqrt2 : ℚ := 577 / 408
 
 /-- The Sulba formula: 1 + 1/3 + 1/12 - 1/408 = 577/408. -/
 theorem sulba_formula_eq : (1 : ℚ) + 1/3 + 1/(3*4) - 1/(3*4*34) = sulbaSqrt2 := by
-  decide
+  norm_num [sulbaSqrt2]
 
 /-- The Sulba approximation is positive. -/
-theorem sulba_positive : 0 < sulbaSqrt2 := by decide
+theorem sulba_positive : 0 < sulbaSqrt2 := by norm_num [sulbaSqrt2]
 
 /-- (577/408)² = 332929/166464 — exact rational computation. -/
-theorem sulba_square_exact : sulbaSqrt2 ^ 2 = 332929 / 166464 := by decide
+theorem sulba_square_exact : sulbaSqrt2 ^ 2 = 332929 / 166464 := by norm_num [sulbaSqrt2]
 
 /-- The Sulba approximation squared slightly exceeds 2 (it's an overestimate). -/
-theorem sulba_overestimates_2 : sulbaSqrt2 ^ 2 > 2 := by decide
+theorem sulba_overestimates_2 : sulbaSqrt2 ^ 2 > 2 := by norm_num [sulbaSqrt2]
 
 /-- The error in (577/408)² vs 2 is exactly 1/166464. -/
-theorem sulba_square_error_exact : sulbaSqrt2 ^ 2 - 2 = 1 / 166464 := by decide
+theorem sulba_square_error_exact : sulbaSqrt2 ^ 2 - 2 = 1 / 166464 := by norm_num [sulbaSqrt2]
 
 /-- The squared error is less than 1/100000 (usable precision bound). -/
-theorem sulba_square_error_small : sulbaSqrt2 ^ 2 - 2 < 1 / 100000 := by decide
+theorem sulba_square_error_small : sulbaSqrt2 ^ 2 - 2 < 1 / 100000 := by norm_num [sulbaSqrt2]
 
 /-- The Sulba value is less than 3/2. -/
-theorem sulba_less_than_threehalves : sulbaSqrt2 < 3 / 2 := by decide
+theorem sulba_less_than_threehalves : sulbaSqrt2 < 3 / 2 := by norm_num [sulbaSqrt2]
 
 /-- The Sulba value is greater than 1. -/
-theorem sulba_greater_than_one : sulbaSqrt2 > 1 := by decide
+theorem sulba_greater_than_one : sulbaSqrt2 > 1 := by norm_num [sulbaSqrt2]
 
 end Lutar.Innovations.Round4.SulbaSqrtBound

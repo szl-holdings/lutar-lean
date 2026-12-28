@@ -82,7 +82,10 @@ lemma divisors_of_2010_in_S (S : Set ℕ) (hS : ClosedUnderDivisors2025' S)
     (h1 : 1 ∈ S) : ∀ d : ℕ, d ∣ 2010 → 0 < d → d ∈ S := by
   intro d hd hpos
   apply hS 1 h1
-  · exact_mod_cast hd.mul_left 1
+  · have h : (d : ℤ) ∣ (2010 : ℤ) := by exact_mod_cast hd
+    have e : (2025 * ((1 : ℕ) : ℤ) - 15 ^ 1 : ℤ) = 2010 := by norm_num
+    rw [e]
+    exact h
   · exact hpos
 
 -- In particular, 1 ∈ S (trivially: 1 | 2010)

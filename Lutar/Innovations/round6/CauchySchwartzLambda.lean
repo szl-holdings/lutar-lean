@@ -26,8 +26,7 @@ theorem cauchy_schwarz_lambda (n : Nat) (Lambda w : Fin n -> Real) :
     (Finset.univ.sum (fun i => Lambda i * w i)) ^ 2 <=
     (Finset.univ.sum (fun i => Lambda i ^ 2)) *
     (Finset.univ.sum (fun i => w i ^ 2)) := by
-  have h := Finset.inner_mul_le_norm_sq_mul_norm_sq (𝕜 := Real) Finset.univ Lambda w
-  simpa [Finset.inner_apply, inner_apply] using h
+  exact Finset.sum_mul_sq_le_sq_mul_sq Finset.univ Lambda w
 
 /-- Audit gate: verdict is valid only if the Cauchy-Schwarz bound is met. -/
 noncomputable def verdictStrengthGate

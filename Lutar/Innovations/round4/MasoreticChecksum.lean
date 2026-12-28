@@ -9,6 +9,8 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Tactic.NormNum
+
 namespace Lutar.Innovations.Round4.MasoreticChecksum
 
 /-- Reference values for Masoretic validation: total length and midpoint byte. -/
@@ -19,7 +21,7 @@ structure MasoreticRef where
 /-- A byte list is Masoretically valid if length matches and midpoint byte matches. -/
 def masoreticValid (bytes : List UInt8) (ref : MasoreticRef) : Prop :=
   bytes.length = ref.totalLen ∧
-  bytes.get? (ref.totalLen / 2) = some ref.midpointByte
+  bytes[ref.totalLen / 2]? = some ref.midpointByte
 
 /-- Masoretic validity is decidable: both conditions are decidable equalities. -/
 instance masoreticDecidable (bytes : List UInt8) (ref : MasoreticRef) :

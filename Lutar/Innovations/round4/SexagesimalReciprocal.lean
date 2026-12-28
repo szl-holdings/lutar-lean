@@ -8,6 +8,10 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Tactic.IntervalCases
+import Mathlib.Tactic.NormNum.Prime
+
 namespace Lutar.Innovations.Round4.SexagesimalReciprocal
 
 /-- n is 60-regular: every prime factor of n is 2, 3, or 5. -/
@@ -17,9 +21,9 @@ def is60Regular (n : ℕ) : Prop :=
 /-- 60 itself is 60-regular. -/
 theorem sixty_is_60regular : is60Regular 60 := by
   intro p hp hdvd
-  have := Nat.Prime.eq_one_or_self_of_dvd hp 60 hdvd
+  have hle : p ≤ 60 := Nat.le_of_dvd (by norm_num) hdvd
   -- 60 = 2^2 * 3 * 5; primes dividing 60 are exactly {2,3,5}
-  interval_cases p <;> simp_all [Nat.Prime] <;> omega
+  interval_cases p <;> first | omega | (exact absurd hp (by norm_num))
 
 /-- Product of 60-regular numbers is 60-regular. -/
 theorem is60Regular_mul (m n : ℕ) (hm : is60Regular m) (hn : is60Regular n) :
@@ -37,7 +41,7 @@ theorem is60Regular_one : is60Regular 1 := by
 /-- Concrete instances: 2, 3, 4, 5, 6, 8, 9, 10, 12 are all 60-regular. -/
 theorem two_is_60regular : is60Regular 2 := by
   intro p hp hdvd
-  have := Nat.Prime.eq_one_or_self_of_dvd hp 2 hdvd
-  interval_cases p <;> simp_all [Nat.Prime]
+  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
+  interval_cases p <;> first | omega | (exact absurd hp (by norm_num))
 
 end Lutar.Innovations.Round4.SexagesimalReciprocal

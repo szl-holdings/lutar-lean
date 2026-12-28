@@ -62,9 +62,8 @@ lemma gcd_step_divides_diff (m n : ℕ) :
     convert h using 1; ring
   -- Step 3: IsCoprime (g:ℤ) 2
   have hcop : IsCoprime (g : ℤ) 2 := by
-    rw [Int.coprime_iff_nat_coprime]
     have : Odd g := Nat.odd_iff.mpr (by omega)
-    exact this.coprime_two_right
+    exact_mod_cast Nat.isCoprime_iff_coprime.mpr this.coprime_two_right
   -- Step 4: g | (m−n) in ℤ
   have hdivmn : (g : ℤ) ∣ ((m : ℤ) - n) := hcop.dvd_of_dvd_mul_left hdiff
   -- Step 5: cast to ℕ
@@ -72,8 +71,9 @@ lemma gcd_step_divides_diff (m n : ℕ) :
   · rw [← Int.natCast_dvd_natCast, Nat.cast_sub hge]; exact hdivmn
   · push_neg at hge
     rw [← Int.natCast_dvd_natCast, Nat.cast_sub (Nat.le_of_lt hge)]
-    have : (g : ℤ) ∣ (n : ℤ) - m := by linarith [dvd_neg.mpr hdivmn,
-      show (g : ℤ) ∣ -((m : ℤ) - n) from dvd_neg.mpr hdivmn]
+    have : (g : ℤ) ∣ (n : ℤ) - m := by
+      have hneg : (n : ℤ) - m = -((m : ℤ) - n) := by ring
+      rw [hneg]; exact dvd_neg.mpr hdivmn
     exact this
 
 /-!

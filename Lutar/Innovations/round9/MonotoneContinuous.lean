@@ -80,7 +80,8 @@ Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 import Mathlib.Topology.Order.LeftRightLim
 import Mathlib.Topology.Algebra.GroupWithZero
 import Mathlib.Topology.Instances.NNReal.Lemmas
-import Mathlib.Data.Real.Cardinality
+import Mathlib.Analysis.Real.Cardinality
+import Mathlib.Analysis.Complex.Exponential
 
 namespace Lutar.Innovations.Round9.MonotoneContinuous
 
@@ -128,7 +129,7 @@ theorem monotone_multiplicative_not_continuous_everywhere :
     · subst hx; simp
     · have hy : y ≠ 0 := by
         rintro rfl
-        exact hx (le_antisymm hxy (zero_le _))
+        exact hx (le_antisymm hxy zero_le)
       simp [hx, hy]
   · -- discontinuity at 0
     intro hcont

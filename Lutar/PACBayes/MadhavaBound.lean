@@ -37,6 +37,8 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+import Mathlib.Analysis.Real.Pi.Leibniz
 
 namespace Lutar.PACBayes
 
@@ -153,6 +155,43 @@ theorem madhava_alt_series_bound
       rw [abs_le]
       constructor <;> linarith [h_nn (2 * k + 1)]
 
+/-- Convergence of the Mādhava series to `Real.arctan x` on `0 ≤ x ≤ 1`:
+    the open-disc power series (`Real.hasSum_arctan`) for `x < 1`, and the
+    Leibniz series (`Real.tendsto_sum_pi_div_four`) at the endpoint `x = 1`. -/
+theorem madhava_tendsto_arctan_of_nonneg (x : ℝ) (h0 : 0 ≤ x) (h1 : x ≤ 1) :
+    Filter.Tendsto
+      (fun M => ∑ n ∈ range M, (-1 : ℝ)^n * (x^(2*n+1) / (2*n+1)))
+      Filter.atTop (nhds (Real.arctan x)) := by
+  rcases h1.lt_or_eq with hlt | rfl
+  · have hnorm : ‖x‖ < 1 := by
+      rw [Real.norm_eq_abs, abs_lt]
+      constructor <;> linarith
+    have h := (Real.hasSum_arctan hnorm).tendsto_sum_nat
+    refine h.congr fun M => ?_
+    refine Finset.sum_congr rfl fun n _ => ?_
+    push_cast
+    ring
+  · rw [Real.arctan_one]
+    refine Real.tendsto_sum_pi_div_four.congr fun M => ?_
+    refine Finset.sum_congr rfl fun n _ => ?_
+    rw [one_pow, mul_one_div]
+
+/-- The Mādhava partial sum is odd in `x` (every exponent `2n+1` is odd). -/
+theorem madhavaArctanPartial_neg (x : ℝ) (N : ℕ) :
+    madhavaArctanPartial (-x) N = -madhavaArctanPartial x N := by
+  unfold madhavaArctanPartial
+  rw [← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  have hodd : (-x)^(2*n+1) = -x^(2*n+1) := Odd.neg_pow ⟨n, rfl⟩ x
+  rw [hodd]
+  ring
+
+/-- The remainder bound depends on `|x|` only. -/
+theorem madhavaRemainderBound_neg (x : ℝ) (N : ℕ) :
+    madhavaRemainderBound (-x) N = madhavaRemainderBound x N := by
+  unfold madhavaRemainderBound
+  rw [abs_neg]
+
 /-- **R4-I1 specialisation.** For `|x| ≤ 1`, the Mādhava partial sum
     approximates `Real.arctan x` with error bounded by the next-term
     magnitude. Follows directly from `madhava_alt_series_bound` applied
@@ -161,15 +200,47 @@ theorem madhava_arctan_remainder
     (x : ℝ) (hx : |x| ≤ 1) (N : ℕ) :
     |madhavaArctanPartial x N - Real.arctan x|
       ≤ madhavaRemainderBound x N := by
-  -- Discharge route:
-  --   1. Define a n := |x|^(2n+1) / (2n+1); these terms are nonneg
-  --      and (for |x| ≤ 1) monotone decreasing — proved via the
-  --      same monotonicity argument as `madhavaRemainderBound_anti`.
-  --   2. The partial sums `Σ (-1)^n · x^(2n+1) / (2n+1)` converge to
-  --      `Real.arctan x` for |x| ≤ 1 — this is the classical Mādhava
-  --      result (Mathlib name pending: `Real.tendsto_madhava_arctan`
-  --      or available via `Real.arctan_series`).
-  --   3. Apply `madhava_alt_series_bound` and discharge.
-  sorry
+  -- Step 1: the bound on `0 ≤ y ≤ 1`, from `madhava_alt_series_bound` with
+  -- `a n = y^(2n+1) / (2n+1)` and the limit supplied by
+  -- `madhava_tendsto_arctan_of_nonneg`.
+  have key : ∀ y : ℝ, 0 ≤ y → y ≤ 1 →
+      |madhavaArctanPartial y N - Real.arctan y| ≤ madhavaRemainderBound y N := by
+    intro y h0 h1
+    have h_nn : ∀ n : ℕ, 0 ≤ y^(2*n+1) / (2*(n:ℝ)+1) := fun n =>
+      div_nonneg (pow_nonneg h0 _) (by positivity)
+    have h_dec : ∀ n : ℕ,
+        y^(2*(n+1)+1) / (2*((n+1 : ℕ):ℝ)+1) ≤ y^(2*n+1) / (2*(n:ℝ)+1) := by
+      intro n
+      have hnum : y^(2*(n+1)+1) ≤ y^(2*n+1) :=
+        pow_le_pow_of_le_one h0 h1 (by omega)
+      have hden1 : (0 : ℝ) < 2 * (n : ℝ) + 1 := by positivity
+      have hden2 : (0 : ℝ) < 2 * ((n + 1 : ℕ) : ℝ) + 1 := by positivity
+      have hden_le : 2 * (n : ℝ) + 1 ≤ 2 * ((n + 1 : ℕ) : ℝ) + 1 := by
+        push_cast; linarith
+      calc y^(2*(n+1)+1) / (2*((n+1 : ℕ):ℝ)+1)
+          ≤ y^(2*n+1) / (2*((n+1 : ℕ):ℝ)+1) :=
+            (div_le_div_iff_of_pos_right hden2).mpr hnum
+        _ ≤ y^(2*n+1) / (2*(n:ℝ)+1) :=
+            div_le_div_of_nonneg_left (pow_nonneg h0 _) hden1 hden_le
+    have h := madhava_alt_series_bound (fun n : ℕ => y^(2*n+1) / (2*(n:ℝ)+1))
+      (Real.arctan y) N h_nn h_dec (madhava_tendsto_arctan_of_nonneg y h0 h1)
+    have hsum : madhavaArctanPartial y N
+        = ∑ n ∈ range N, (-1 : ℝ)^n * (y^(2*n+1) / (2*(n:ℝ)+1)) := by
+      unfold madhavaArctanPartial
+      refine Finset.sum_congr rfl fun n _ => ?_
+      rw [mul_div_assoc]
+    have hbound : madhavaRemainderBound y N = y^(2*N+1) / (2*(N:ℝ)+1) := by
+      unfold madhavaRemainderBound
+      rw [abs_of_nonneg h0]
+    rw [hsum, hbound]
+    exact h
+  -- Step 2: reduce `x < 0` to `-x` by oddness of both sides.
+  rcases le_total 0 x with h0 | h0
+  · exact key x h0 (by rwa [abs_of_nonneg h0] at hx)
+  · have h := key (-x) (by linarith) (by rwa [abs_of_nonpos h0] at hx)
+    rw [madhavaArctanPartial_neg, Real.arctan_neg, madhavaRemainderBound_neg] at h
+    have e : -madhavaArctanPartial x N - -Real.arctan x
+        = -(madhavaArctanPartial x N - Real.arctan x) := by ring
+    rwa [e, abs_neg] at h
 
 end Lutar.PACBayes

@@ -133,12 +133,12 @@ lemma ratio_limit_at_zero :
     have h_sub :
         Filter.Tendsto (fun x : ℝ => Real.pi - x)
           (nhdsWithin 0 (Set.Ioi 0)) (nhds Real.pi) :=
-      (continuousAt_const.sub continuousAt_id).tendsto.mono_left nhdsWithin_le_nhds
+      (Continuous.tendsto' (by fun_prop) 0 Real.pi (by simp)).mono_left nhdsWithin_le_nhds
     have h_one :
         Filter.Tendsto (fun _ : ℝ => (1 : ℝ))
           (nhdsWithin 0 (Set.Ioi 0)) (nhds 1) :=
       tendsto_const_nhds
-    simpa [one_div] using h_one.div h_sub Real.pi_ne_zero
+    exact h_one.div h_sub Real.pi_ne_zero
   have h_prod :
       Filter.Tendsto
         (fun x : ℝ => (Real.sin x / x) * (1 / (Real.pi - x)))
@@ -146,8 +146,7 @@ lemma ratio_limit_at_zero :
     simpa using h_sin.mul h_den
   have h_pi :
       ∀ᶠ x : ℝ in nhdsWithin 0 (Set.Ioi 0), x ≠ Real.pi :=
-    (eventually_ne_nhds (show (0 : ℝ) ≠ Real.pi by exact ne_of_gt Real.pi_pos))
-      .filter_mono nhdsWithin_le_nhds
+    (eventually_ne_nhds Real.pi_pos.ne).filter_mono nhdsWithin_le_nhds
   have h_eq :
       (fun x : ℝ => Real.sin x / (x * (Real.pi - x))) =ᶠ[
         nhdsWithin 0 (Set.Ioi 0)]
@@ -156,7 +155,7 @@ lemma ratio_limit_at_zero :
     have hx0 : x ≠ 0 := ne_of_gt hx
     have hpi_x : Real.pi - x ≠ 0 := sub_ne_zero.mpr hxp.symm
     field_simp [hx0, hpi_x]
-  simpa [a_val] using h_prod.congr' h_eq
+  exact h_prod.congr' h_eq.symm
 
 /-!
 ## Summary

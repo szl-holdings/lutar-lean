@@ -12,7 +12,7 @@ Doctrine: v11 LOCKED | Λ = Conjecture 1 (NOT a theorem)
 This namespace is OUTSIDE the locked kernel (749/14/163).
 -/
 
-/-- Receipts encode as elements of a free algebra k⟨X₁,...,Xₙ⟩; 
+/- Receipts encode as elements of a free algebra k⟨X₁,...,Xₙ⟩; 
     anti-collision follows from the Schwartz-Zippel lemma for free algebras. -/
 variable (k : Type*) [Field k] (n : ℕ)
 
