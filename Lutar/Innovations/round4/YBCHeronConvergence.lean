@@ -3,7 +3,8 @@
 -- Source: YBC 7289, Old Babylonian tablet ~1700 BCE
 -- Academic: Friberg, A Remarkable Collection of Babylonian Mathematical Texts (2007)
 -- The tablet encodes √2 ≈ 1;24,51,10 (base-60) = 1.41421296..., error < 6e-7.
--- This is the 2nd iterate of Heron's method from x₀ = 1.
+-- The 3rd iterate of Heron's method from x₀ = 1 is 577/408 = 1;24,51,10,35,...: cut to three
+-- base-60 places it is this number. The tablet does not show how the number was found.
 -- Doctrine v11 LOCKED 749/14/163. Λ = Conjecture 1 (NOT theorem).
 -- Lives in Lutar/Innovations/round4/ — OUTSIDE locked kernel.
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
@@ -19,10 +20,10 @@ namespace Lutar.Innovations.Round4.YBCHeronConvergence
 theorem heron_step_positive (x a : ℝ) (hx : 0 < x) (ha : 0 < a) :
     0 < (x + a / x) / 2 := by positivity
 
-/-- The Babylonian approximation 577/408 satisfies (577/408)² > 2. -/
+/-- The 3rd iterate 577/408 satisfies (577/408)² > 2. -/
 theorem babylonian_overestimates : (577 : ℚ) / 408 * (577 / 408) > 2 := by norm_num
 
-/-- The Babylonian approximation 577/408 satisfies (577/408)² < 2 + 1/100000. -/
+/-- The 3rd iterate 577/408 satisfies (577/408)² < 2 + 1/100000. -/
 theorem babylonian_close_to_2 : (577 : ℚ) / 408 * (577 / 408) < 2 + 1 / 100000 := by norm_num
 
 /-- Heron iterate positivity: starting from any positive x, all iterates are positive. -/
