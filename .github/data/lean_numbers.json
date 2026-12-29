@@ -1,14 +1,14 @@
 {
   "schema": "szl.lean_numbers/v1",
   "repo": "szl-holdings/lutar-lean",
-  "ref": "ops22/estate-loop-v1",
-  "sha": "068e354244bfdde721333efd5cb514772ab902fd",
-  "measured_at_utc": "2026-12-11T14:40:00Z",
+  "ref": "claude/tender-ride-xy2jj2",
+  "sha": "1463d3c352eefdafb427eb0ecb6986c29d80d050",
+  "measured_at_utc": "2026-12-28T21:47:10Z",
   "method": "see .github/scripts/lean_numbers.py docstring (fixed grep-equivalent regexes)",
   "numbers": {
-    "declarations": 1515,
-    "axioms_raw": 26,
-    "axioms_unique": 25,
+    "declarations": 1533,
+    "axioms_raw": 25,
+    "axioms_unique": 24,
     "axiom_names": [
       "A6'_block_consistent",
       "CrystalIsometryClass",
@@ -25,7 +25,6 @@
       "lambda_schur_concave_n_axis",
       "lambda_stationary_unique",
       "leaf_collision_resistant",
-      "liu_hui_pi_converges",
       "node_collision_resistant",
       "pdd",
       "pinsker",
@@ -36,9 +35,9 @@
       "sha256",
       "sha256_collision_resistant"
     ],
-    "sorries_raw": 305,
-    "sorries_noncomment": 252,
+    "sorries_raw": 300,
+    "sorries_noncomment": 249,
     "sorries_putnam": 48,
-    "sorries_baseline": 255
+    "sorries_baseline": 252
   }
 }

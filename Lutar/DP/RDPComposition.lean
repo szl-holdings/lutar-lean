@@ -131,7 +131,7 @@ theorem rdpToDPEpsilon_nonneg (p : RDPParams) (δ : ℝ) (hδ : 0 < δ) (hδ1 : 
   apply add_nonneg p.hε
   apply div_nonneg
   · apply Real.log_nonneg
-    rw [div_le_iff₀ hδ, one_mul]
+    rw [le_div_iff₀ hδ, one_mul]
     linarith [hδ1]
   · linarith [p.hα]
 
@@ -178,10 +178,22 @@ noncomputable def rdpAccountingDPEpsilon (inp : RDPAccountingInput) : ℝ :=
 def rdpBudgetValid (inp : RDPAccountingInput) : Prop :=
   rdpAccountingDPEpsilon inp ≤ inp.budget_threshold
 
+/-- Appending a non-negative step keeps every step non-negative (the proof obligation
+    of the dependent field `h_steps_nonneg` for the extended step list). -/
+theorem steps_nonneg_append (l : List ℝ) (h : ∀ ε ∈ l, 0 ≤ ε) (x : ℝ) (hx : 0 ≤ x) :
+    ∀ ε ∈ l ++ [x], 0 ≤ ε := by
+  intro ε hmem
+  rcases List.mem_append.mp hmem with h' | h'
+  · exact h ε h'
+  · rw [List.mem_singleton.mp h']
+    exact hx
+
 /-- Monotone budget usage: adding a step with positive ε increases total cost. -/
 theorem rdpBudgetMonotone (inp : RDPAccountingInput) (ε_new : ℝ) (hε : 0 ≤ ε_new) :
     rdpAccountingEpsilonTotal inp ≤
-    rdpAccountingEpsilonTotal { inp with epsilon_steps := inp.epsilon_steps ++ [ε_new] } := by
+    rdpAccountingEpsilonTotal { inp with
+      epsilon_steps := inp.epsilon_steps ++ [ε_new]
+      h_steps_nonneg := steps_nonneg_append inp.epsilon_steps inp.h_steps_nonneg ε_new hε } := by
   simp [rdpAccountingEpsilonTotal, List.sum_append]
   linarith
 

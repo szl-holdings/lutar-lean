@@ -83,7 +83,17 @@ import Mathlib.Probability.Moments.SubGaussian
 import Mathlib.Probability.Moments.Tilted
 import Mathlib.Probability.Independence.Basic
 
-namespace Lutar.PACBayes
+/-!
+## Why this file has its own namespace
+
+`Lutar/PACBayes.lean` holds the maintained proofs and declares the same 14 names. Two modules
+that declare one name cannot be loaded together, so while both used `Lutar.PACBayes` no census
+could load the whole corpus. This earlier, independent discharge therefore lives in
+`Lutar.PACBayes.Discharge20260529`. Its statements are unchanged; its proofs were repaired for
+Lean 4.35 on 2026-12-28.
+-/
+
+namespace Lutar.PACBayes.Discharge20260529
 
 open Real MeasureTheory ProbabilityTheory
 
@@ -230,6 +240,7 @@ theorem chernoff_bad_event_le_delta {n : ℕ} (hn : 0 < n)
         _ = |t| * |expectedRisk - empiricalRisk S| := abs_mul t _
         _ ≤ |t| * 1 := by
               exact mul_le_mul_of_nonneg_left (h_bounded S) (abs_nonneg t)
+        _ = |t| := mul_one _
   have hchernoff :
       (μ {S | ε ≤ expectedRisk - empiricalRisk S}).toReal ≤
       Real.exp (-t * ε) * mgf (fun S => expectedRisk - empiricalRisk S) μ t :=
@@ -260,26 +271,28 @@ theorem chernoff_bad_event_le_delta {n : ℕ} (hn : 0 < n)
       rw [hε_eq]; exact Real.sq_sqrt (le_of_lt hA_pos)
     -- Step 2: Algebraic simplification: -t·ε + t²/(8n) = -2n·ε²
     have hexp_arith : -t * ε + t ^ 2 / (8 * (n : ℝ)) = -2 * (n : ℝ) * ε ^ 2 := by
-      simp only [t]; ring
+      have hn_ne : (n : ℝ) ≠ 0 := ne_of_gt hn_pos
+      simp only [t]; field_simp; ring
     -- Step 3: -2n·ε² = -(kl + log(2√n/δ))
     have hexp_sub : -2 * (n : ℝ) * ε ^ 2 = -(kl + Real.log (2 * Real.sqrt (n : ℝ) / δ)) := by
       rw [hε2, hA_def]
       have hn_ne : (n : ℝ) ≠ 0 := ne_of_gt hn_pos
-      field_simp; ring
+      field_simp
     rw [hexp_arith, hexp_sub]
     -- Step 4: exp(-(kl + log(2√n/δ))) = exp(-kl) · (2√n/δ)⁻¹
     have h2sqrt_pos : 0 < 2 * Real.sqrt (n : ℝ) / δ :=
       div_pos (mul_pos (by norm_num) (Real.sqrt_pos.mpr hn_pos)) hδ_pos
     rw [show -(kl + Real.log (2 * Real.sqrt (n : ℝ) / δ))
           = (-kl) + (-Real.log (2 * Real.sqrt (n : ℝ) / δ)) from by ring]
-    rw [Real.exp_add, Real.exp_neg, Real.exp_log h2sqrt_pos]
+    rw [Real.exp_add, Real.exp_neg (Real.log _), Real.exp_log h2sqrt_pos]
     -- Step 5: exp(-kl) · (2√n/δ)⁻¹ ≤ δ
     -- Bound exp(-kl) ≤ 1 (since kl ≥ 0 → -kl ≤ 0)
     have hexp_kl : Real.exp (-kl) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
     -- (2√n/δ)⁻¹ = δ/(2√n) ≤ δ (since 1 ≤ 2√n)
     have h2sqrtn_ge_one : 1 ≤ 2 * Real.sqrt (n : ℝ) := by
-      apply le_mul_of_one_le_right (by norm_num)
-      exact Real.one_le_sqrt.mpr (by exact_mod_cast hn)
+      have h1 : (1 : ℝ) ≤ Real.sqrt (n : ℝ) :=
+        Real.one_le_sqrt.mpr (by exact_mod_cast hn)
+      linarith
     have hinv_bound : (2 * Real.sqrt (n : ℝ) / δ)⁻¹ ≤ δ := by
       rw [inv_div]  -- (a/b)⁻¹ = b/a  (Mathlib.Algebra.Group.Basic)
       exact div_le_self (le_of_lt hδ_pos) h2sqrtn_ge_one
@@ -323,7 +336,7 @@ theorem th13_pacBayes_probabilistic_wrapper {n : ℕ} (hn : 0 < n)
   rw [MeasureTheory.measure_compl hmeas_bad (measure_ne_top μ _), measure_univ]
   rw [ENNReal.ofReal_le_iff_le_toReal (ENNReal.sub_ne_top ENNReal.one_ne_top)]
   rw [ENNReal.toReal_sub_of_le prob_le_one ENNReal.one_ne_top]
-  simp only [ENNReal.one_toReal]
+  simp only [ENNReal.toReal_one]
   linarith
 
 /-! ## v16 Innovations: New corollary theorems (zero sorry, zero new axioms) -/
@@ -390,4 +403,4 @@ theorem sub_gaussian_implies_psi2_bound {n : ℕ} (hn : 0 < n)
 
 end ProbabilisticWrapper
 
-end Lutar.PACBayes
+end Lutar.PACBayes.Discharge20260529

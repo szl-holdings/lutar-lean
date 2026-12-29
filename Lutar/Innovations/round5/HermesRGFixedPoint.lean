@@ -5,6 +5,8 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Basic.Real.Basic
+
 namespace Lutar.Innovations.Round5
 
 /-- A policy is RG-fixed if its beta function vanishes at its coupling constant.

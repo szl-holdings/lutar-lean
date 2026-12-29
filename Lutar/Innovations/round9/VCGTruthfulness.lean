@@ -41,6 +41,8 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Order.Basic
 import Mathlib.Algebra.Order.Sub.Defs
 import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 open BigOperators Finset
 
@@ -48,10 +50,10 @@ namespace Lutar.Innovations.Round9.VCG
 
 -- ── 1. Model ─────────────────────────────────────────────────────────────────
 
-/-- Agent index type. -/
+-- Agent index type.
 variable {N : Type*} [DecidableEq N] [Fintype N]
 
-/-- Outcome type. Must be finite and inhabited. -/
+-- Outcome type. Must be finite and inhabited.
 variable {X : Type*} [DecidableEq X] [Fintype X] [Nonempty X]
 
 /-- A valuation profile assigns to each agent a function `X → ℝ`. -/

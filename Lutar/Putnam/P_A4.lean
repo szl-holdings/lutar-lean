@@ -57,7 +57,7 @@ lemma k_eq_one_impossible :
     simp [Matrix.mul_apply]
     ring
   -- Take i=0, j=2 (distance 2, not in {0,1,2024})
-  have h02 : (0 : Fin 2025).val.dist 2 = 2 := by decide
+  have h02 : (0 : Fin 2025).val.dist (2 : Fin 2025).val = 2 := by decide
   have hiff := hA 0 2
   rw [h02] at hiff
   -- The pair (0, 2) commutes (all 1×1 matrices do) but its distance is 2,
@@ -102,7 +102,7 @@ lemma commutativity_graph_is_cycle :
   · intro h
     simp [Set.mem_insert_iff] at h
     rcases h with h | h | h
-    · left; exact Fin.ext (Nat.dist_eq_zero.mp h)
+    · left; exact Fin.ext (Nat.eq_of_dist_eq_zero h)
     · right; left; exact h
     · right; right; exact h
   · intro h

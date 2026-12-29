@@ -7,6 +7,8 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Tactic
+
 namespace Lutar.Innovations.Round4.PlimptonReciprocal
 
 /-- Every reciprocal pair (p, q) with p * q = 1 generates a Pythagorean identity.

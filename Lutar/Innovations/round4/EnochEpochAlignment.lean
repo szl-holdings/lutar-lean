@@ -9,6 +9,8 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Data.Nat.Notation
+
 namespace Lutar.Innovations.Round4.EnochEpochAlignment
 
 /-- 364 = 52 * 7: the Enoch epoch is exactly 52 weeks. -/

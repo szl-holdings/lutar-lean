@@ -106,7 +106,7 @@ theorem bekensteinCeiling_mono_E {R E₁ E₂ : ℝ} (hR : 0 ≤ R) (h : E₁ �
     bekensteinCeiling K R E₁ ≤ bekensteinCeiling K R E₂ := by
   unfold bekensteinCeiling
   have hden : 0 < K.hbar * K.c := mul_pos K.hbar_pos K.c_pos
-  rw [div_le_div_right hden]
+  rw [div_le_div_iff_of_pos_right hden]
   have hcoef : 0 ≤ 2 * Real.pi * K.kB * R := by
     have hpi : (0:ℝ) ≤ Real.pi := Real.pi_pos.le
     have hkB : 0 ≤ K.kB := K.kB_pos.le
@@ -125,7 +125,7 @@ def holographic_bound (S A : ℝ) : Prop := S ≤ holographicCeiling K A
 theorem holographicCeiling_nonneg {A : ℝ} (hA : 0 ≤ A) :
     0 ≤ holographicCeiling K A := by
   unfold holographicCeiling
-  have hden : 0 < 4 * K.lP ^ 2 := by positivity
+  have hden : 0 < 4 * K.lP ^ 2 := mul_pos (by norm_num) (pow_pos K.lP_pos 2)
   exact div_nonneg hA hden.le
 
 /-- **Holographic monotonicity in area** — the area-law growth of holographic
@@ -133,7 +133,7 @@ information. -/
 theorem holographicCeiling_mono_A {A₁ A₂ : ℝ} (h : A₁ ≤ A₂) :
     holographicCeiling K A₁ ≤ holographicCeiling K A₂ := by
   unfold holographicCeiling
-  have hden : 0 < 4 * K.lP ^ 2 := by positivity
+  have hden : 0 < 4 * K.lP ^ 2 := mul_pos (by norm_num) (pow_pos K.lP_pos 2)
   exact div_le_div_of_nonneg_right h hden.le
 
 -- ── 3. Bremermann & Margolus–Levitin rate ceilings (sorry-free) ──────────────

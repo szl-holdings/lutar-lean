@@ -59,7 +59,7 @@ lemma card_positions (n : ℕ) : Fintype.card (Fin n → Fin 3) = 3 ^ n := by
 lemma three_pow_odd (n : ℕ) : ¬ 2 ∣ 3 ^ n := by
   intro h
   have : ¬ 2 ∣ (3 : ℕ) := by norm_num
-  exact absurd (Nat.dvd_pow_self_iff.mp (Nat.dvd_trans h (dvd_refl _))) (by norm_num)
+  exact absurd (Nat.prime_two.dvd_of_dvd_pow h) this
 
 -- Better: use Nat.Odd.pow
 lemma three_pow_odd' (n : ℕ) : Odd (3 ^ n) := by

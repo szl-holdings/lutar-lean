@@ -9,6 +9,10 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
+
 namespace Lutar.Innovations.Round4.YBCHeronConvergence
 
 /-- Heron's method: one iteration step. Given x > 0, x' = (x + a/x)/2 is positive. -/
@@ -16,10 +20,10 @@ theorem heron_step_positive (x a : ℝ) (hx : 0 < x) (ha : 0 < a) :
     0 < (x + a / x) / 2 := by positivity
 
 /-- The Babylonian approximation 577/408 satisfies (577/408)² > 2. -/
-theorem babylonian_overestimates : (577 : ℚ) / 408 * (577 / 408) > 2 := by decide
+theorem babylonian_overestimates : (577 : ℚ) / 408 * (577 / 408) > 2 := by norm_num
 
 /-- The Babylonian approximation 577/408 satisfies (577/408)² < 2 + 1/100000. -/
-theorem babylonian_close_to_2 : (577 : ℚ) / 408 * (577 / 408) < 2 + 1 / 100000 := by decide
+theorem babylonian_close_to_2 : (577 : ℚ) / 408 * (577 / 408) < 2 + 1 / 100000 := by norm_num
 
 /-- Heron iterate positivity: starting from any positive x, all iterates are positive. -/
 theorem heron_iterates_positive (n : ℕ) (x₀ : ℝ) (hx : 0 < x₀) :

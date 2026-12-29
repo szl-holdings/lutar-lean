@@ -40,6 +40,7 @@
 -- statement (pure integer arithmetic) are proven here without sorry.
 
 import Mathlib.Algebra.Polynomial.Basic
+import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Pi
@@ -122,11 +123,8 @@ theorem poly_uniqueness_at_k_points
   -- The polynomial p - q has degree < k and vanishes at k distinct points.
   -- By the degree bound (a degree-d polynomial has at most d roots),
   -- p - q must be the zero polynomial.
-  apply Polynomial.funext
-  intro x
-  -- p and q agree on the k evaluation points; if p ≠ q, then (p - q) has degree < k
-  -- but at least k roots, a contradiction.
-  -- Full proof uses `Polynomial.eq_zero_of_degree_lt_of_eval_zero`:
+  -- (`Polynomial.funext` needs an infinite ring, so we argue on `p - q` directly.)
+  -- Full proof uses `Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero'`:
   have hdiff : (p - q).natDegree < k := by
     calc (p - q).natDegree
         ≤ max p.natDegree q.natDegree := Polynomial.natDegree_sub_le p q
@@ -135,19 +133,19 @@ theorem poly_uniqueness_at_k_points
     intro i
     simp [Polynomial.eval_sub, hpq_vals i]
   -- Now: p - q has < k degree and ≥ k roots (pts is injective) → p - q = 0.
-  -- Use Polynomial.eq_zero_of_degree_lt_of_eval_finset_zero (or similar):
   rw [← sub_eq_zero]
   have : Finset.card (Finset.image pts Finset.univ) = k := by
     rw [Finset.card_image_of_injective _ hpts]
     simp
   have hle : k ≤ (Finset.image pts Finset.univ).card := by
     omega
-  exact Polynomial.eq_zero_of_natDegree_lt_of_eval_finset_eq_zero
-    (p - q) (Finset.image pts Finset.univ) (by linarith [hdiff]) hle
+  exact Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero'
+    (p - q) (Finset.image pts Finset.univ)
     (by intro x hx
         obtain ⟨i, _, hxi⟩ := Finset.mem_image.mp hx
         rw [← hxi]
         exact hroots i)
+    (lt_of_lt_of_le hdiff hle)
 
 /-!
 ## RS code MDS property — sorry₁ for achievability

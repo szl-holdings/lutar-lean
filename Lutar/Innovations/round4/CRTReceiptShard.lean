@@ -9,6 +9,8 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Data.Nat.ModEq
+
 namespace Lutar.Innovations.Round4.CRTReceiptShard
 
 /-- CRT: if r and r' agree modulo both coprime moduli, they agree modulo their product. -/
@@ -17,15 +19,7 @@ theorem crt_unique_reconstruction (r r' m₁ m₂ : ℕ)
     (h₁ : r % m₁ = r' % m₁)
     (h₂ : r % m₂ = r' % m₂) :
     r % (m₁ * m₂) = r' % (m₁ * m₂) := by
-  have hdvd₁ : m₁ ∣ (r - r' : ℤ).natAbs := by
-    rw [← Int.natCast_dvd_natCast]
-    rw [Int.natAbs_of_nonneg (by omega)]
-    omega
-  have hdvd₂ : m₂ ∣ (r - r' : ℤ).natAbs := by
-    rw [← Int.natCast_dvd_natCast]
-    rw [Int.natAbs_of_nonneg (by omega)]
-    omega
-  exact Nat.ModEq.comm (Nat.chineseRemainder hcop (Nat.modEq_comm.mpr (Nat.modEq_iff_dvd'.mpr hdvd₁ (by omega))) (Nat.modEq_comm.mpr (Nat.modEq_iff_dvd'.mpr hdvd₂ (by omega)))).2
+  exact (Nat.modEq_and_modEq_iff_modEq_mul hcop).mp ⟨h₁, h₂⟩
 
 /-- Each shard residue is bounded by its modulus. -/
 theorem crt_shard_bounds (receipt_id m₁ m₂ : ℕ) (hm1 : 0 < m₁) (hm2 : 0 < m₂) :

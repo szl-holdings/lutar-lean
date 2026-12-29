@@ -11,6 +11,14 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Data.Rat.Defs
+import Mathlib.Algebra.Order.Field.Rat
+import Mathlib.Algebra.Order.Ring.Rat
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.NormNum
+
 namespace Lutar.Innovations.Round4.ELSBonferroniBound
 
 /-- Expected ELS count: 2 * corpus_size * max_skip / alphabet_size^word_length -/
@@ -25,8 +33,11 @@ def bonferroniELSBound (C K L sigma W : ℕ) : ℚ :=
 /-- More patterns searched → higher false-positive risk (monotone in W). -/
 theorem els_bonferroni_monotone_in_W (C K L sigma W₁ W₂ : ℕ) (h : W₁ ≤ W₂) :
     bonferroniELSBound C K L sigma W₁ ≤ bonferroniELSBound C K L sigma W₂ := by
+  have hE : (0 : ℚ) ≤ expectedELSCount C K L sigma := by
+    unfold expectedELSCount
+    split_ifs <;> positivity
   unfold bonferroniELSBound
-  apply mul_le_mul_of_nonneg_right _ (le_of_lt (by positivity))
+  apply mul_le_mul_of_nonneg_right _ hE
   exact_mod_cast h
 
 /-- Larger alphabet → lower false-positive rate (monotone in sigma for L ≥ 1). -/

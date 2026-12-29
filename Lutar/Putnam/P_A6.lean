@@ -56,14 +56,12 @@ lemma b_parity (n : ℕ) : b n % 2 = n % 2 := by
 -- b_{2k} is even, b_{2k+1} is odd
 lemma b_even_index (k : ℕ) : 2 ∣ b (2 * k) := by
   have h := b_parity (2 * k)
-  simp only [Nat.mul_mod_right] at h
   exact Int.dvd_of_emod_eq_zero (by omega)
 
 lemma b_odd_index (k : ℕ) : ¬ 2 ∣ b (2 * k + 1) := by
   have h := b_parity (2 * k + 1)
-  simp only [Nat.add_mod, Nat.mul_mod_right, Nat.zero_add, Nat.mod_self] at h
   intro hdvd
-  have := Int.emod_eq_zero_of_dvd.mpr hdvd
+  have := Int.emod_eq_zero_of_dvd hdvd
   omega
 
 -- The quantity of interest: b_{2^{k+1}} - 2·b_{2^k}
@@ -84,9 +82,12 @@ lemma d_pow_one_val : (16 : ℤ) ∣ d_pow 1 ∧ ¬ (32 : ℤ) ∣ d_pow 1 := by
 
 -- Helper: b_n ≡ n (mod 2) gives us b_{2^k} is even for k ≥ 1
 lemma b_pow2_even (k : ℕ) (hk : 1 ≤ k) : (2 : ℤ) ∣ b (2^k) := by
-  apply b_even_index (2^(k-1))
-  congr 1
-  omega
+  have hpow : 2 ^ k = 2 * 2 ^ (k - 1) := by
+    rw [← pow_succ']
+    congr 1
+    omega
+  rw [hpow]
+  exact b_even_index (2 ^ (k - 1))
 
 -- The d recurrence (wrong linear indexing): kept for reference
 -- d(k+1) = b_{2k+3} - 2b_{2k+2}
@@ -95,7 +96,6 @@ lemma d_recurrence_linear (k : ℕ) :
     2 * b (2*k+2) ^ 2 + b (2*k+2) + 1 -
     2 * (2 * b (2*k+1) ^ 2 + b (2*k+1) + 1) := by
   simp only [b_succ]
-  ring
 
 -- Base case: d(0) in linear indexing = b₁ - 2b₀ = 1 - 0 = 1
 lemma d_linear_zero : b 1 - 2 * b 0 = 1 := by simp

@@ -11,6 +11,7 @@
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.Basic
+import Mathlib.Basic.Real.Basic
 
 namespace Lutar.Innovations.Round6
 
@@ -42,6 +43,6 @@ theorem noether_audit_conservation (n : Nat) (D : AuditTrace n -> Real)
     auditCharge n t1 = auditCharge n t2 := by
   obtain ⟨sigma, hsigma⟩ := hOrbit
   simp only [auditCharge, hsigma]
-  rw [Finset.sum_equiv sigma (by simp) (by simp)]
+  exact (Equiv.sum_comp sigma t1.weight).symm
 
 end Lutar.Innovations.Round6

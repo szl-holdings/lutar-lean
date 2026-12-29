@@ -10,6 +10,9 @@
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
 -- Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
 
+import Mathlib.Algebra.Group.Nat.Defs
+import Mathlib.Algebra.Divisibility.Basic
+
 namespace Lutar.Innovations.Round4.MayaLCMEpochSync
 
 /-- Maya Calendar Round: lcm(365, 260) = 18980. -/

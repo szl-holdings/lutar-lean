@@ -452,9 +452,7 @@ def readKey (k : Nat) : Store → Option String
 theorem f6_lmdb_durability (s : Store) (k : Nat) (v : String) :
     readKey k (recover (persistCommitted s k v)) = some v := by
   unfold recover persistCommitted
-  simp only [List.filter_cons]
-  simp only [readKey]
-  simp
+  simp [List.filter_cons, readKey]
 
 /-- F6b — crash-before-commit loses uncommitted writes: recovering after a
     pending write equals recovering the prior store (the pending entry is gone). -/

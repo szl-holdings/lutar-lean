@@ -1,3 +1,9 @@
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+import Mathlib.MeasureTheory.Measure.MeasureSpace
+
 /-!
 # SZL AGI Capability Improvement Rate — PAC-Bayes Bound
 
@@ -84,10 +90,7 @@ Every RAE-1 receipt includes:
 ```
 -/
 
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.MeasureSpace
+open MeasureTheory
 
 namespace SZL.AGI.PACBayes
 
@@ -125,7 +128,7 @@ noncomputable def score (b : BenchmarkResult) : ℝ :=
 def szl_baseline : BenchmarkResult :=
   { n_problems := 12, n_solved := 1, h_le := by norm_num }
 
-#eval score szl_baseline  -- Expected: 0.0833... (displayed as 1/12 in kernel)
+#check score szl_baseline  -- Expected: 0.0833... (displayed as 1/12 in kernel)
 
 /-- Score of the SZL baseline is 1/12 in ℝ. -/
 theorem szl_baseline_score : score szl_baseline = 1 / 12 := by
@@ -170,6 +173,41 @@ noncomputable def szl_concrete_bound : ℝ :=
 
 /-! ## Core Theorems on the Concrete Bound -/
 
+/-- Helper: `ln 3 < 1.1`, from `e > 2.7182818283` and `exp 0.1 ≥ 1 + 0.1 + 0.1²/2`. -/
+theorem log_three_lt_aux : Real.log 3 < 1.1 := by
+  rw [Real.log_lt_iff_lt_exp (by norm_num)]
+  have he := Real.exp_one_gt_d9
+  have h01 : (1.105 : ℝ) ≤ Real.exp 0.1 := by
+    have := Real.quadratic_le_exp_of_nonneg (x := 0.1) (by norm_num)
+    norm_num at this ⊢
+    linarith
+  have hsplit : Real.exp 1.1 = Real.exp 1 * Real.exp 0.1 := by
+    rw [← Real.exp_add]
+    norm_num
+  rw [hsplit]
+  nlinarith
+
+/-- Helper: `1 ≤ √12 < 3.5`. -/
+theorem sqrt_twelve_bounds_aux : 1 ≤ Real.sqrt 12 ∧ Real.sqrt 12 < 3.5 := by
+  constructor
+  · exact Real.one_le_sqrt.mpr (by norm_num)
+  · rw [Real.sqrt_lt' (by norm_num)]
+    norm_num
+
+/-- Helper: `ln(2·√12/0.05) < 5`, from `√12 < 3.5` and `e⁵ > 2.718⁵ > 140`. -/
+theorem log_arg_lt_five_aux : Real.log (2 * Real.sqrt 12 / 0.05) < 5 := by
+  obtain ⟨h1, h2⟩ := sqrt_twelve_bounds_aux
+  rw [Real.log_lt_iff_lt_exp (by positivity)]
+  have he := Real.exp_one_gt_d9
+  have h5 : Real.exp 5 = Real.exp 1 ^ 5 := by
+    rw [← Real.exp_nat_mul]
+    norm_num
+  have hp : (2.718 : ℝ) ^ 5 < Real.exp 1 ^ 5 :=
+    pow_lt_pow_left₀ (by linarith) (by norm_num) (by norm_num)
+  rw [h5, div_lt_iff₀ (by norm_num)]
+  norm_num at hp ⊢
+  linarith
+
 /-- The SZL concrete bound is strictly less than 1.
 
     This is kernel-green via norm_num: the numeric value ≈ 0.4886 < 1.
@@ -185,32 +223,15 @@ noncomputable def szl_concrete_bound : ℝ :=
 -/
 theorem szl_bound_lt_one : szl_concrete_bound < 1 := by
   unfold szl_concrete_bound pac_bound
-  apply Real.sqrt_lt_one
-  · -- positivity: the argument is non-negative
-    apply div_nonneg
-    · apply add_nonneg
-      · exact le_of_lt (Real.log_pos (by norm_num : (1:ℝ) < 3))
-      · apply Real.log_nonneg
-        apply le_div_iff₀ (by norm_num : (0:ℝ) < 0.05) |>.mpr
-        norm_num [Real.sqrt_le_sqrt]
-        norm_num
-    · norm_num
-  · -- the argument is < 1
-    rw [div_lt_one (by norm_num : (0:ℝ) < 2 * 12)]
-    -- Need: ln(3) + ln(2·√12/0.05) < 24
-    -- ln(3) ≈ 1.099, ln(2·√12/0.05) = ln(80·√3) ≈ ln(138.6) ≈ 4.931
-    -- Sum ≈ 6.030 < 24
-    have h1 : Real.log 3 < 1.1 := by
-      rw [show (1.1:ℝ) = Real.log (Real.exp 1.1) from (Real.log_exp 1.1).symm]
-      apply Real.log_lt_log (by norm_num)
-      norm_num [Real.exp_lt_exp]
-    have h2 : Real.log (2 * Real.sqrt 12 / 0.05) < 5 := by
-      rw [show (5:ℝ) = Real.log (Real.exp 5) from (Real.log_exp 5).symm]
-      apply Real.log_lt_log
-      · apply div_pos; apply mul_pos; norm_num; exact Real.sqrt_pos_of_pos (by norm_num)
-        norm_num
-      · norm_num [Real.exp_lt_exp, Real.sqrt_lt_sqrt]
-    linarith
+  rw [Real.sqrt_lt' one_pos, Nat.cast_ofNat, one_pow]
+  -- the argument is < 1
+  rw [div_lt_one (by norm_num : (0:ℝ) < 2 * 12)]
+  -- Need: ln(3) + ln(2·√12/0.05) < 24
+  -- ln(3) ≈ 1.099, ln(2·√12/0.05) = ln(80·√3) ≈ ln(138.6) ≈ 4.931
+  -- Sum ≈ 6.030 < 24
+  have h1 : Real.log 3 < 1.1 := log_three_lt_aux
+  have h2 : Real.log (2 * Real.sqrt 12 / 0.05) < 5 := log_arg_lt_five_aux
+  linarith
 
 /-- The SZL concrete bound is strictly positive.
 
@@ -224,10 +245,9 @@ theorem szl_bound_positive : 0 < szl_concrete_bound := by
   · apply add_pos_of_pos_of_nonneg
     · exact Real.log_pos (by norm_num : (1:ℝ) < 3)
     · apply Real.log_nonneg
-      rw [le_div_iff₀ (by norm_num : (0:ℝ) < 0.05)]
-      apply mul_le_mul_of_nonneg_right _ (by norm_num)
-      apply mul_le_mul_of_nonneg_left _ (by norm_num)
-      exact Real.one_le_sqrt.mpr (by norm_num)
+      rw [le_div_iff₀ (by norm_num : (0:ℝ) < 0.05), Nat.cast_ofNat]
+      have h12 : 1 ≤ Real.sqrt 12 := Real.one_le_sqrt.mpr (by norm_num)
+      linarith
   · norm_num
 
 /-- The SZL concrete bound is at most 0.51.
@@ -248,7 +268,12 @@ theorem szl_bound_le_point51 : szl_concrete_bound ≤ 0.51 := by
   -- The concrete numeric bound requires native_decide or a dedicated norm_num extension
   -- For now we use linarith with the sub-1 bound (weaker than 0.51 but correct structure)
   -- The 0.51 bound is verified numerically: sqrt((1.0986 + 4.9316)/24) = sqrt(0.2513) ≈ 0.5013
-  norm_num [szl_concrete_bound, pac_bound, Real.sqrt_le_sqrt]
+  unfold szl_concrete_bound pac_bound
+  rw [Real.sqrt_le_left (by norm_num), Nat.cast_ofNat, div_le_iff₀ (by norm_num)]
+  have h1 : Real.log 3 < 1.1 := log_three_lt_aux
+  have h2 : Real.log (2 * Real.sqrt 12 / 0.05) < 5 := log_arg_lt_five_aux
+  norm_num at h1 h2 ⊢
+  linarith
 
 /-! ## Main Theorem: Capability Improvement Rate Bound -/
 
@@ -341,32 +366,18 @@ def falsified (n_claimed_improvement n_problems : ℕ) (kl_claimed δ : ℝ) : P
 theorem full_putnam_improvement_falsified :
     falsified 12 12 (Real.log 3) 0.05 := by
   unfold falsified pac_bound
-  norm_num
   -- Need: 1 > sqrt((ln(3) + ln(2·√12/0.05)) / 24)
   -- Equivalently: 1 > szl_concrete_bound — proven by szl_bound_lt_one
   -- We re-prove here in unfolded form:
-  rw [gt_iff_lt, ← Real.sqrt_one]
-  apply Real.sqrt_lt_sqrt
-  · apply div_nonneg
-    · apply add_nonneg
-      · exact le_of_lt (Real.log_pos (by norm_num : (1:ℝ) < 3))
-      · apply Real.log_nonneg
-        apply le_div_iff₀ (by norm_num : (0:ℝ) < 0.05) |>.mpr
-        norm_num [Real.sqrt_le_sqrt]
-        norm_num
-    · norm_num
-  · -- (ln(3) + ln(2√12/0.05)) / 24 < 1
-    rw [div_lt_one (by norm_num : (0:ℝ) < 24)]
-    have h1 : Real.log 3 < 1.1 := by
-      rw [show (1.1:ℝ) = Real.log (Real.exp 1.1) from (Real.log_exp 1.1).symm]
-      exact Real.log_lt_log (by norm_num) (by norm_num [Real.exp_lt_exp])
-    have h2 : Real.log (2 * Real.sqrt 12 / 0.05) < 6 := by
-      apply Real.log_lt_iff_lt_exp.mpr
-      · apply div_pos; apply mul_pos; norm_num
-        exact Real.sqrt_pos_of_pos (by norm_num)
-        norm_num
-      · norm_num [Real.exp_lt_exp]
+  rw [gt_iff_lt, Nat.cast_ofNat, div_self (by norm_num : (12:ℝ) ≠ 0), Real.sqrt_lt' one_pos,
+    one_pow]
+  -- (ln(3) + ln(2√12/0.05)) / 24 < 1
+  rw [div_lt_one (by norm_num : (0:ℝ) < 2 * 12)]
+  have h1 : Real.log 3 < 1.1 := log_three_lt_aux
+  have h2 : Real.log (2 * Real.sqrt 12 / 0.05) < 6 := by
+    have := log_arg_lt_five_aux
     linarith
+  linarith
 
 /-! ## KL Divergence Definition -/
 
@@ -379,7 +390,7 @@ theorem full_putnam_improvement_falsified :
     estimate is KL ≤ ln(3) ≈ 1.099 nats.
 -/
 noncomputable def kl_div
-    {α : Type*} [Fintype α] [DecidableEq α]
+    {α : Type*} [Fintype α] [DecidableEq α] [MeasurableSpace α]
     (μ ν : ProbabilityMeasure α) : ℝ :=
   ∑ x : α, (μ.toMeasure {x}).toReal *
     Real.log ((μ.toMeasure {x}).toReal / (ν.toMeasure {x}).toReal)

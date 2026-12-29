@@ -8,8 +8,8 @@
 | Record | What it measures |
 |---|---|
 | 163 on 12 June 2026 | Historical Doctrine v11 snapshot above. |
-| [Sorry gate](.github/workflows/sorry-gate.yml) | `SORRY_BASELINE` is the maximum allowed by CI. The [scoreboard](SORRIES.md) records **51** on 4 December 2026 and separately reports three excluded proposal tokens. The old baseline of 67 is historical. |
-| [Lexical inventory](.github/data/lean_numbers.json) | The snapshot for `068e3542` on 11 December 2026 recorded 1,515 declarations, 25 unique declared axiom names and 252 occurrences in the `sorries_noncomment` field. |
+| [Sorry gate](.github/workflows/sorry-gate.yml) | `SORRY_BASELINE` is the maximum allowed by CI. The [scoreboard](SORRIES.md) records **48** on 28 December 2026 and separately reports three excluded proposal tokens. The old baseline of 67 is historical. |
+| [Lexical inventory](.github/data/lean_numbers.json) | The snapshot for `1463d3c3` on 28 December 2026 recorded 1,533 declarations, 24 unique declared axiom names and 249 occurrences in the `sorries_noncomment` field. |
 
 The [gate scanner](count_sorries.py) strips block and line comments before
 counting tokens and excludes the top-level `proposals/` mirror. It walks

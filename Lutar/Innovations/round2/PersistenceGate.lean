@@ -12,10 +12,10 @@ Doctrine: v11 LOCKED | Λ = Conjecture 1 (NOT a theorem)
 This namespace is OUTSIDE the locked kernel (749/14/163).
 -/
 
-/-- A pod is admissible iff its compliance profile lies in the same connected
-    component (compliance basin) as the ideal-compliant spec in Reeb graph space. -/
 variable (PodSpec : Type*) [TopologicalSpace PodSpec]
 
+/-- A pod is admissible iff its compliance profile lies in the same connected
+    component (compliance basin) as the ideal-compliant spec in Reeb graph space. -/
 def ComplianceBasin (ideal : PodSpec) (f : PodSpec → ℝ) : Set PodSpec :=
   {pod | f pod ≥ f ideal - 0.1}
 
