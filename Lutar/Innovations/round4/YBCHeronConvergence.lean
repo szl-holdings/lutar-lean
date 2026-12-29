@@ -3,8 +3,8 @@
 -- Source: YBC 7289, Old Babylonian tablet ~1700 BCE
 -- Academic: Friberg, A Remarkable Collection of Babylonian Mathematical Texts (2007)
 -- The tablet encodes √2 ≈ 1;24,51,10 (base-60) = 1.41421296..., error < 6e-7.
--- The 3rd iterate of Heron's method from x₀ = 1 is 577/408 = 1;24,51,10,35,...: cut to three
--- base-60 places it is this number. The tablet does not show how the number was found.
+-- The 3rd iterate of Heron's method from x₀ = 1 is 577/408 = 1;24,51,10,35,... (base-60).
+-- Cut to three places it is the number on the tablet, which does not show how it was found.
 -- Doctrine v11 LOCKED 749/14/163. Λ = Conjecture 1 (NOT theorem).
 -- Lives in Lutar/Innovations/round4/ — OUTSIDE locked kernel.
 -- Signed-off-by: Yachay <yachay@szlholdings.ai>
