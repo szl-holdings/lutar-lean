@@ -211,4 +211,88 @@ theorem guardedLambda_refuses_missing_signature (s : Snapshot) (k : Nat)
   simpa [guardedLambda] using
     (guardedLutar_zero_of_hold s (Lutar.Λ k) axes hhold)
 
+/-! ## Model evidence on a single immutable subject
+
+The collector must authenticate each observation and validate the subject
+before applying this specification. The executed-source observation covers
+the actual producing run, including applicable inputs. A card link, a matching
+evaluation script, or an embedded signer key alone cannot establish that fact.
+The model-specific rule below strengthens the generic release certificate.
+-/
+
+structure ModelSubject where
+  asset : String
+  revision : String
+  form : String
+  path : String
+  sha256 : String
+  deriving DecidableEq, Repr
+
+inductive ModelGate where
+  | bytesMatched | sourceMatched | signerTrusted | rightsReviewed
+  | independentEval | resourceLease | releaseReviewed
+  deriving DecidableEq, Repr
+
+/-- An absent entry is distinct from an observed failure. Each gate has
+its own observed subject, so an evaluation cannot fill the source slot. -/
+abbrev ModelEvidence := ModelGate → Option (ModelSubject × Bool)
+
+def requiredModelGates : List ModelGate :=
+  [.bytesMatched, .sourceMatched, .signerTrusted, .rightsReviewed,
+   .independentEval, .resourceLease, .releaseReviewed]
+
+theorem every_model_gate_required (g : ModelGate) : g ∈ requiredModelGates := by
+  cases g <;> simp [requiredModelGates]
+
+def modelEvidenceReady (target : ModelSubject) (ev : ModelEvidence) : Bool :=
+  requiredModelGates.all (fun g => decide (ev g = some (target, true)))
+
+theorem model_evidence_iff (target : ModelSubject) (ev : ModelEvidence) :
+    modelEvidenceReady target ev = true ↔ ∀ g, ev g = some (target, true) := by
+  unfold modelEvidenceReady
+  rw [List.all_eq_true]
+  constructor
+  · intro h g
+    exact of_decide_eq_true (h g (every_model_gate_required g))
+  · intro h g _
+    exact decide_eq_true (h g)
+
+def ModelAdmission (s : Snapshot) (target : ModelSubject) (ev : ModelEvidence) : Prop :=
+  Admission s ∧ modelEvidenceReady target ev = true
+
+theorem model_requires_release (s : Snapshot) (target : ModelSubject) (ev : ModelEvidence)
+    (h : ModelAdmission s target ev) : Admission s :=
+  h.1
+
+theorem missing_or_failed_gate_holds (s : Snapshot) (target : ModelSubject)
+    (ev : ModelEvidence) (g : ModelGate)
+    (h : ev g ≠ some (target, true)) : ¬ ModelAdmission s target ev := by
+  intro admitted
+  exact h ((model_evidence_iff target ev).mp admitted.2 g)
+
+theorem absent_model_gate_holds (s : Snapshot) (target : ModelSubject)
+    (ev : ModelEvidence) (g : ModelGate) (h : ev g = none) :
+    ¬ ModelAdmission s target ev := by
+  apply missing_or_failed_gate_holds s target ev g
+  simp [h]
+
+theorem failed_model_gate_holds (s : Snapshot) (target : ModelSubject)
+    (ev : ModelEvidence) (g : ModelGate) (h : ev g = some (target, false)) :
+    ¬ ModelAdmission s target ev := by
+  apply missing_or_failed_gate_holds s target ev g
+  simp [h]
+
+theorem other_variant_holds (s : Snapshot) (target other : ModelSubject)
+    (ev : ModelEvidence) (g : ModelGate) (hne : other ≠ target)
+    (h : ev g = some (other, true)) : ¬ ModelAdmission s target ev := by
+  apply missing_or_failed_gate_holds s target ev g
+  simp [h, hne]
+
+/-- A valid release and seven matching positive observations suffice for
+this conditional specification. It grants no authority to a collector. -/
+theorem complete_model_evidence_suffices (s : Snapshot) (target : ModelSubject)
+    (h : Admission s) :
+    ModelAdmission s target (fun _ => some (target, true)) :=
+  ⟨h, (model_evidence_iff _ _).mpr (fun _ => rfl)⟩
+
 end Lutar.ReleaseAdmission
