@@ -20,7 +20,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 CI = ROOT / "requirements" / "ci"
 WORKFLOWS = ROOT / ".github" / "workflows"
-PIN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s;\\]+)")
+# Dependabot can retain extras that uv strips in a compiled lock. Compare the
+# distribution and version in either spelling, including on the .in side.
+PIN = re.compile(
+    r"^([A-Za-z0-9][A-Za-z0-9._-]*)"
+    r"(?:\[[A-Za-z0-9][A-Za-z0-9._-]*(?:,\s*[A-Za-z0-9][A-Za-z0-9._-]*)*\])?"
+    r"==([^\s;\\]+)"
+)
 PIP_INSTALL = re.compile(r"(?:python3?\s+-m\s+pip|pip3?|uv\s+pip)\s+install\b(?P<args>[^\n]*)")
 LOCKS = sorted(p.stem for p in CI.glob("*.in"))
 
@@ -45,6 +51,18 @@ def requirement_names(path: Path) -> list[str]:
         if line and not line.startswith("#"):
             names.append(norm(re.split(r"[<>=!~;\s\[]", line, maxsplit=1)[0]))
     return names
+
+
+@pytest.mark.parametrize("suffix", ["", "[standard]", "[standard, fast]"])
+def test_pins_keep_versions_with_optional_extras(tmp_path: Path, suffix: str) -> None:
+    lock = tmp_path / "example.txt"
+    lock.write_text(f"Some_Pkg{suffix}==0.58.0 \\\n    --hash=sha256:{'a' * 64}\n", encoding="utf-8")
+    assert pins(lock) == {"some-pkg": "0.58.0"}
+
+
+@pytest.mark.parametrize("line", ["pkg[]==1", "pkg[extra,]==1", "pkg[extra]>=1", "pkg[extra]"])
+def test_malformed_or_unpinned_extras_are_not_pins(line: str) -> None:
+    assert PIN.match(line) is None
 
 
 def test_every_source_has_a_compiled_lock_and_vice_versa() -> None:
