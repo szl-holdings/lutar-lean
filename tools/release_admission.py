@@ -7,6 +7,7 @@ signature verification, run head and immutable source identity.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
 from math import isfinite
 import re
 
@@ -72,3 +73,78 @@ def effective_score(e: Snapshot, lambda_score: float) -> float:
             or not 0.0 <= lambda_score <= 1.0):
         raise ValueError("lambda_score must be a finite number in [0, 1]")
     return float(lambda_score) if admit(e).eligible else 0.0
+
+
+# Model-specific extension of the generic oracle. All inputs are typed facts
+# from an external verifier. This module never authenticates a receipt itself.
+class ModelGate(Enum):
+    BYTES_MATCHED = "bytesMatched"
+    SOURCE_MATCHED = "sourceMatched"
+    SIGNER_TRUSTED = "signerTrusted"
+    RIGHTS_REVIEWED = "rightsReviewed"
+    INDEPENDENT_EVAL = "independentEval"
+    RESOURCE_LEASE = "resourceLease"
+    RELEASE_REVIEWED = "releaseReviewed"
+
+
+@dataclass(frozen=True)
+class ModelSubject:
+    asset: str
+    revision: str
+    form: str
+    path: str
+    sha256: str
+
+
+@dataclass(frozen=True)
+class Observation:
+    gate: ModelGate
+    subject: ModelSubject
+    passed: bool
+
+
+def _valid_subject(value: object) -> bool:
+    if type(value) is not ModelSubject:
+        return False
+    fields = (value.asset, value.revision, value.form, value.path, value.sha256)
+    return (
+        all(type(f) is str and f and f == f.strip() and f.isprintable() for f in fields)
+        and _valid_sha(value.revision) and value.revision != "0" * 40
+        and re.fullmatch(r"[0-9a-f]{64}", value.sha256) is not None
+        and value.sha256 != "0" * 64
+        and value.form in ("adapter", "merged", "quantized", "weights", "numeric", "reference")
+        and "\\" not in value.path
+        and all(part not in ("", ".", "..") for part in value.path.split("/"))
+    )
+
+
+def admit_model(
+    snapshot: Snapshot,
+    target: ModelSubject,
+    evidence: tuple[Observation, ...],
+) -> Decision:
+    """Require one independent observation per gate for this exact model.
+
+    The caller verifies the producing run, signatures, authority, timestamps
+    and scope before constructing observations. Do not pass raw card claims.
+    """
+    holds = list(admit(snapshot).holds)
+    if snapshot.source_sha == "0" * 40:
+        holds.append("SOURCE_UNVERIFIED")
+    if not _valid_subject(target):
+        holds.append("INVALID_MODEL_SUBJECT")
+    if type(evidence) is not tuple or len(evidence) != len(ModelGate):
+        return Decision("HOLD", (*holds, "INCOMPLETE_OR_EXTRA_EVIDENCE"))
+
+    seen: set[ModelGate] = set()
+    for item in evidence:
+        if type(item) is not Observation or type(item.gate) is not ModelGate:
+            return Decision("HOLD", (*holds, "INVALID_OBSERVATION"))
+        if item.gate in seen:
+            return Decision("HOLD", (*holds, "DUPLICATE_OBSERVATION"))
+        seen.add(item.gate)
+        if not _valid_subject(item.subject) or item.subject != target:
+            holds.append(f"{item.gate.name}_SUBJECT_MISMATCH")
+        if item.passed is not True:
+            holds.append(f"{item.gate.name}_REQUIRED")
+    return Decision("HOLD" if holds else "ELIGIBLE_NOT_DEPLOYED", tuple(holds))
