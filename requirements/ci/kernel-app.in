@@ -4,6 +4,6 @@
 # installs. Recompile after editing this file:
 #   uv pip compile --generate-hashes --universal --python-version 3.12 \
 #     requirements/ci/kernel-app.in -o requirements/ci/kernel-app.txt
-fastapi==0.141.1
-uvicorn[standard]==0.52.4
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
 pytest
