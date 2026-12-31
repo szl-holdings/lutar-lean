@@ -19,14 +19,23 @@ Concept DOI), this work is staged here, outside the baseline count.
 
 ## What's here
 
-- **`PuriqFormulaLean.lean`** — PURIQ-OS Agentic Formula Pack (Ouroboros Thesis
-  v21). 23 catalogued formulas (F1..F23):
-  - **5 PROVED** in Lean 4 with **no `sorry`** and **no axioms** beyond Lean
-    core/`Init` (`F1`, `F11`, `F12`, `F18`, `F19`, stated over `Nat`/`Int` so they
-    compile Mathlib-free).
-  - **18 OPEN**, honestly tagged `SORRY_PURIQ_OPEN`, each with a discharge route
-    in its docstring. None is claimed as a theorem in the thesis. `F23`
-    (Λ-aggregator soundness) is explicitly **Conjecture 1** — not proved here.
+- **`ProvedFormulas.lean`** is the compiled carrier for the **exactly eight**
+  locked entries F1, F4, F7, F11, F12, F18, F19 and F22. See the canonical
+  [claim registry](../../../claims/locked-formulas.v1.json) and
+  [proven-formula showcase](../../../PROVEN_FORMULAS.md). The historical
+  Doctrine-v11 declaration-count baseline is a separate frozen measurement.
+- **`PuriqFormulaLean.lean`** is the standalone v21 experimental catalogue
+  of 23 formula IDs. Its Wave 2 in-file historical report records expanded
+  abstract, structural and explicitly axiom-gated statements, with F23
+  remaining the tagged open placeholder. These reports are not a fresh
+  whole-file build or a runtime refinement proof. The earlier five-proved /
+  eighteen-open count describes an older stage, not the current locked set.
+- **`F23_Uniqueness.lean`** distinguishes conditional results from the
+  disproved unconditional uniqueness claim. Its current declaration of
+  `monotone_additive_linear` delegates to the Round 13 witness; the older
+  footer describing an open Step 2 is historical and does not change the
+  declaration. The optional A6 result is axiom-gated. F23 remains Conjecture 1;
+  no status promotion is made here.
 
 ## How the exclusion works (mechanism)
 
