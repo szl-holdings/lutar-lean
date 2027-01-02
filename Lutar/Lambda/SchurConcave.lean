@@ -2,35 +2,13 @@
 Copyright © 2026 Stephen P. Lutar Jr. (SZL Holdings).
 Released under the Apache-2.0 License.
 
-# Λ Schur-concavity (V16-T6)
+# Schur-concavity of the geometric mean (V16-T6)
 
-The Λ score (geometric mean of axis values) is Schur-concave: more spread-out
-axis vectors yield smaller Λ.  This is the SZL governance analog of
-"diversified governance dominates concentrated governance" at fixed total axis
-mass.
-
-## Mathematical content
-
-For x, y : Fin k → NNReal with y majorising x (y ≻ x), we have Λ x ≤ Λ y.
-Equivalently, swapping a pair (xᵢ, xⱼ) with a more "equalised" pair
-(xᵢ − t, xⱼ + t) (where 0 ≤ t ≤ xᵢ − xⱼ, so the larger decreases by t and
-the smaller increases by t) weakly INCREASES Λ — the **Robin Hood lemma**.
-
-The full n-axis Schur-concavity follows by the Hardy–Littlewood–Pólya
-transposition decomposition: every majorization is a finite composition of
-two-axis equalising transfers.  The two-axis case is proved rigorously here
-(kernel-checked).  The n-axis composition is axiom-tagged (V16-T6 full) with
-full provenance and an explicit Lean proof path.
-
-## Proved (this file, 0 sorry)
-
-  - `Majorises2`            : 2-axis majorization predicate
-  - `product_weakly_increases_under_equalising_transfer` : (a−t)(b+t) ≥ ab
-  - `lambda_two_axis_schur_concave` : Λ 2 ![a,b] ≤ Λ 2 ![a−t, b+t]
-
-## Axiom-tagged (v18 target)
-
-  - `lambda_schur_concave_n_axis` : full n-axis Schur-concavity
+If y majorises x, then x is the more equal vector and Λ y ≤ Λ x.
+The two-axis proof uses a single equalising transfer. The general proof uses
+the doubly stochastic definition of majorization and weighted AM–GM. It
+includes zero entries. Equivalence with sorted partial sums is outside
+the scope of this module.
 
 ## Citations
 
@@ -43,6 +21,7 @@ full provenance and an explicit Lean proof path.
   - Hardy, G. H., Littlewood, J. E., Pólya, G. (1934). Inequalities.
     Cambridge UP. Theorem 92; §2.18.
 -/
+import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Defs
@@ -72,8 +51,7 @@ open NNReal Finset
     (Marshall–Olkin–Arnold §1.A) to the two-axis case, which is sufficient
     for the kernel step in the Schur-Ostrowski transposition decomposition.
 
-    The full k-axis majorization is defined in `lambda_schur_concave_n_axis`
-    below (axiom-tagged). -/
+    See `Majorises` below for the doubly stochastic formulation. -/
 def Majorises2 (y x : Fin 2 → NNReal) : Prop :=
   y 0 + y 1 = x 0 + x 1 ∧ max (y 0) (y 1) ≥ max (x 0) (x 1)
 
@@ -144,54 +122,70 @@ theorem lambda_two_axis_schur_concave
   exact product_weakly_increases_under_equalising_transfer a b t h_ab h_t_le
 
 -- ============================================================
--- §4  Full k-axis Schur-concavity (axiom-tagged)
+-- §4  Schur-concavity in arbitrary positive dimension
 -- ============================================================
 
-/-- Full k-axis majorization.
-
-    y majorises x (y ≻ x) if ∑ y = ∑ x and for every m, the sum of the m
-    largest entries of y is at least the sum of the m largest entries of x.
-    This is the standard definition (Marshall–Olkin–Arnold §1.A). -/
+/-- The more spread-out vector y majorises x if x = D y for a doubly
+    stochastic matrix D. Nonnegativity is built into the entry type.
+    Comparing the same subsets of x and y would force equality by the
+    singleton tests and equal total mass. -/
 def Majorises {k : ℕ} (y x : Axes k) : Prop :=
-  (∑ i, y i = ∑ i, x i) ∧
-  ∀ S : Finset (Fin k), ∑ i ∈ S, y i ≥ ∑ i ∈ S, x i
+  ∃ D : Fin k → Fin k → NNReal,
+    (∀ i, ∑ j, D i j = 1) ∧
+    (∀ j, ∑ i, D i j = 1) ∧
+    (∀ i, x i = ∑ j, D i j * y j)
 
-/-- **AXIOM-TAGGED CONJECTURE (V16-T6 full Schur-concavity).**
+-- All exponents are nonnegative, so this identity holds even at z = 0.
+private theorem prod_weighted_powers {k : ℕ} (z : NNReal) (w : Fin k → NNReal)
+    (s : Finset (Fin k)) :
+    (∏ i ∈ s, z ^ (w i : ℝ)) = z ^ ((∑ i ∈ s, w i : NNReal) : ℝ) := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih =>
+    rw [Finset.prod_insert hi, Finset.sum_insert hi, NNReal.coe_add, ih,
+      NNReal.rpow_add_of_nonneg _ (NNReal.coe_nonneg _) (NNReal.coe_nonneg _)]
 
-    For the full n-axis geometric mean Λ on `Axes k`, majorization y ≻ x
-    implies Λ x ≤ Λ y.
-
-    **Status: CONJECTURE** — axiomatised pending the v18 Schur-Ostrowski
-    transposition-decomposition proof in Lean.  The two-axis form
-    `lambda_two_axis_schur_concave` is the proved kernel building block.
-
-    **Standard proof path (~80h Lean sprint, v18 target):**
-
-    1. *Transposition decomposition (Hardy–Littlewood–Pólya Theorem 47).*
-       Show every majorization y ≻ x can be written as a finite composition
-       of two-axis equalising transfers (T-transform steps).  This requires
-       formalising the HLP Theorem 47 in Lean, which involves a greedy
-       algorithm on the sorted sequence; estimated ~40h.
-
-    2. *Induction on the decomposition.*
-       Show Λ is non-decreasing along each T-transform step using
-       `lambda_two_axis_schur_concave` and the multiplicativity of the
-       geometric mean under coordinate permutations.  Estimated ~40h.
-
-    **Schur-Ostrowski criterion (classical verification):**
-    A symmetric differentiable f is Schur-concave iff
-    (xᵢ − xⱼ)(∂f/∂xᵢ − ∂f/∂xⱼ) ≤ 0.  For Λ, ∂Λ/∂xᵢ = Λ/(k·xᵢ), so
-    the condition becomes (xᵢ − xⱼ)·(Λ/k)·(1/xᵢ − 1/xⱼ) ≤ 0, i.e.,
-    −(xᵢ − xⱼ)²/(xᵢ·xⱼ) ≤ 0, which holds for all xᵢ, xⱼ > 0. ✓
-
-    **Citations:**
-      - Marshall, Olkin, Arnold (2011). Inequalities: Theory of Majorization
-        and Its Applications. 2nd ed., Springer. §3.E.
-      - Hardy, Littlewood, Pólya (1934). Inequalities. Cambridge UP. §2.18.
-      - Schur, I. (1923). Sitzungsberichte der Berliner Mathematischen
-        Gesellschaft 22:9–20. -/
-axiom lambda_schur_concave_n_axis (k : ℕ) (hk : 0 < k) (x y : Axes k)
+/-- Weighted AM–GM bounds each row of D y from below. In the product of
+    those bounds each yⱼ has total exponent one, by the column sums. -/
+theorem lambda_schur_concave_n_axis (k : ℕ) (hk : 0 < k) (x y : Axes k)
     (h_major : Majorises y x) :
-    Lutar.Λ k x ≤ Lutar.Λ k y
+    Lutar.Λ k y ≤ Lutar.Λ k x := by
+  obtain ⟨D, hrow, hcol, hx⟩ := h_major
+  rw [Λ_def hk, Λ_def hk]
+  apply NNReal.rpow_le_rpow _ (by positivity)
+  calc
+    (∏ j, y j) = ∏ j, ∏ i, y j ^ (D i j : ℝ) := by
+      refine Finset.prod_congr rfl ?_
+      intro j _
+      rw [prod_weighted_powers (y j) (fun i => D i j), hcol j, NNReal.coe_one,
+        NNReal.rpow_one]
+    _ = ∏ i, ∏ j, y j ^ (D i j : ℝ) := Finset.prod_comm
+    _ ≤ ∏ i, x i := by
+      apply Finset.prod_le_prod
+      intro i _
+      rw [hx i]
+      exact NNReal.geom_mean_le_arith_mean_weighted univ (D i) y (hrow i)
+
+/-- The uniform averaging matrix sends (1, 1/2, 0) to (1/2, 1/2, 1/2).
+    Their scores are respectively 0 and 1/2. This rules out the reversed
+    inequality and a relation that can only hold for identical vectors. -/
+theorem schur_three_axis_regression :
+    Majorises ![1, 1 / 2, 0] (fun _ : Fin 3 => 1 / 2) ∧
+    Lutar.Λ 3 ![1, 1 / 2, 0] < Lutar.Λ 3 (fun _ => 1 / 2) := by
+  constructor
+  · refine ⟨fun _ _ => 1 / 3, ?_, ?_, ?_⟩
+    all_goals
+      intro i
+      apply NNReal.eq
+      norm_num [Fin.sum_univ_three]
+  · rw [a3_normalize_proof 3 (by decide), Λ_def (by decide : 0 < 3),
+      Fin.prod_univ_three]
+    change ((1 : NNReal) * (1 / 2) * 0) ^ ((1 : ℝ) / (3 : ℕ)) < 1 / 2
+    rw [mul_zero, NNReal.zero_rpow (by norm_num)]
+    norm_num
+
+#print axioms lambda_two_axis_schur_concave
+#print axioms lambda_schur_concave_n_axis
+#print axioms schur_three_axis_regression
 
 end Lutar.Lambda
