@@ -1,5 +1,9 @@
 # Sorry inventory (comment/string-aware)
 
+This historical scan predates the current PAC-Bayes proofs. Its two entries
+for `chernoff_bad_event_le_delta` refer to earlier placeholders. See the
+[current scoreboard](../SORRIES.md) and [TH13 scope](../STATUS.md#hoeffding-tail-bound).
+
 | Metric | Value |
 |---|---|
 | Raw text matches (previous scan) | 566 |

@@ -181,8 +181,9 @@ CI (`sorry-gate`) rejects any change that increases the gate count above the pin
     (Widdowson–Kurlin, ~660k CSD structures) and provable under genericity, but
     UNPROVEN unconditionally. Backs `/api/a11oy/v1/materials/novelty`.
   - `Lutar/Materials/PACBayesMaterials.lean` — `pac_bayes_materials_bound`:
-    McAllester PAC-Bayes bound specialized to a bounded materials-regression
-    risk. PROVEN-on-paper [McAllester 2003]; the machine-checked Lean proof is
-    OPEN (needs a sub-Gaussian/Hoeffding step absent from pinned Mathlib
-    v4.18.0, cf. `Lutar/PACBayes.lean` `MomentSubGaussian`). The bound
-    COMPUTATION is exact. Backs `/api/a11oy/v1/materials/certify`.
+    the scalar statement is false as written. With n = 100, δ = 1/2,
+    kl = empiricalRisk = 0 and populationRisk = 1, its assumptions hold
+    but the proposed upper bound is √(log(40)/200) < 1. The tracked
+    obligation needs a probabilistic reformulation. The fixed-statistic
+    result in `Lutar/PACBayes.lean` cannot supply it. The numerical
+    expression is unchanged.
