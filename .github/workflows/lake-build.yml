@@ -214,6 +214,22 @@ jobs:
           # -Klinter.all=true promotes lints; the build still fails on any error.
           lake build
 
+      # The historical discharge has an independent proof outside Lutar's imports.
+      - name: Check both PAC-Bayes moment arguments
+        run: |
+          set -euo pipefail
+          for source in Lutar/PACBayes.lean Lutar/PACBayes/PACBayes.lean; do
+            lake env lean "$source" 2>&1 | tee /tmp/pac-bayes-check.out
+            for theorem in chernoff_bad_event_le_delta th13_pacBayes_probabilistic_wrapper \
+                hoeffding_mgf_tail_bound sub_gaussian_implies_psi2_bound; do
+              grep -Fq ".$theorem'" /tmp/pac-bayes-check.out
+            done
+            if grep -Eq 'sorryAx|[.]MomentSubGaussian' /tmp/pac-bayes-check.out; then
+              echo "::error::$source still depends on an unsupported assumption"
+              exit 1
+            fi
+          done
+
       # The default target does not necessarily import the Putnam showcase source.
       # Explicitly typecheck that exact module and interrogate entry_bound's axioms.
       # Work in /tmp so the canonical repository-wide sorry census is untouched.
