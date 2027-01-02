@@ -1,20 +1,21 @@
 /-
-# TH13 -- PAC-Bayes Bound for the Lambda-Gate Governance Head
-## Status: Theorem (conditional on Mathlib MomentSubGaussian)
-## Revision: phd/discharge-sorry-1 (2026-05-29)
-## Discharged: BoundedIntegrability (P6) + ChernoffOptimisation (P7)
-## Mathlib SHA: d7317655e2826dc1f1de9a0c138db2775c4bb841  (v4.13.0)
+# TH13 — conditional concentration for one fixed risk
 
-McAllester's PAC-Bayes bound [McAllester 1999, COLT; McAllester 2003,
-*Machine Learning* 51(1):5-21] gives a high-probability upper bound on the
-expected loss of a posterior Q over hypotheses, in terms of the empirical
-loss and the KL divergence to a fixed prior P.  The sharper Catoni form
-[Catoni 2007, *PAC-Bayesian Supervised Classification*, IMS Lecture Notes
-Monograph Series **56**, Institute of Mathematical Statistics] is:
+The arithmetic below uses the McAllester-style square-root bound. Its
+statistical interpretation follows from Maurer (2004), Theorem 5
+(https://arxiv.org/abs/cs/0411099), and binary Pinsker. For i.i.d. data,
+n ≥ 8, loss in [0,1], a prior P on hypotheses fixed independently of the
+sample and confidence 1 − δ, that result bounds the posterior-averaged
+risk simultaneously for all posteriors Q. The complexity is KL(Q‖P).
 
-  for all delta in (0,1):
-  Pr_{S ~ D^n} [ R(Q) <= Rhat_S(Q) + sqrt( (KL(Q||P) + ln(2*sqrt(n)/delta)) / (2n) ) ]
-  >= 1 - delta
+The Lean wrapper takes a fixed risk statistic, a scalar kl ≥ 0 and an
+explicit moment bound. A Chernoff argument gives a one-sided tail for
+that statistic. This leaves the uniform PAC-Bayes theorem open. In
+particular, the wrapper neither identifies kl with a divergence nor
+justifies a posterior selected using the same sample.
+
+Original discharge notes from phd/discharge-sorry-1 (2026-05-29)
+Mathlib SHA d7317655e2826dc1f1de9a0c138db2775c4bb841 (v4.13.0)
 
 ## Discharge Notes (phd/discharge-sorry-1)
 
@@ -89,8 +90,8 @@ import Mathlib.Probability.Independence.Basic
 `Lutar/PACBayes.lean` holds the maintained proofs and declares the same 14 names. Two modules
 that declare one name cannot be loaded together, so while both used `Lutar.PACBayes` no census
 could load the whole corpus. This earlier, independent discharge therefore lives in
-`Lutar.PACBayes.Discharge20260529`. Its statements are unchanged; its proofs were repaired for
-Lean 4.35 on 2026-12-28.
+`Lutar.PACBayes.Discharge20260529`. The proofs were repaired for Lean 4.35 on 2026-12-28.
+The tail bounds now take an explicit moment hypothesis, as in the maintained module.
 -/
 
 namespace Lutar.PACBayes.Discharge20260529
@@ -184,21 +185,18 @@ theorem badEvent_measurable {n : ℕ}
     MeasurableSet (badEvent empiricalRisk expectedRisk kl δ) :=
   measurableSet_lt measurable_const (h_meas.const_sub expectedRisk)
 
-/-- **Sub-Gaussian MGF bound (residual axiom — B2 discipline, lutar-lean#32).** -/
-axiom MomentSubGaussian {n : ℕ} (hn : 0 < n)
-    (D : Measure Z) [IsProbabilityMeasure D]
-    (empiricalRisk : (Fin n → Z) → ℝ)
-    (expectedRisk : ℝ)
-    (h_meas : Measurable empiricalRisk)
-    (h_bounded : ∀ S : Fin n → Z, |expectedRisk - empiricalRisk S| ≤ 1)
-    (t : ℝ) :
-    (Measure.pi (fun _ : Fin n => D))[fun S =>
-        Real.exp (t * (expectedRisk - empiricalRisk S))]
+/-- The caller must establish this moment bound for the given gap.
+    Hoeffding's lemma and independence give this scale for the mean of
+    n independent [0,1] losses centered at their expectation. Boundedness
+    of an arbitrary statistic alone gives no such guarantee. -/
+def MomentSubGaussian {n : ℕ} (D : Measure Z) [IsProbabilityMeasure D]
+    (empiricalRisk : (Fin n → Z) → ℝ) (expectedRisk : ℝ) : Prop :=
+  ∀ t : ℝ, (Measure.pi (fun _ : Fin n => D))[fun S =>
+      Real.exp (t * (expectedRisk - empiricalRisk S))]
     ≤ Real.exp (t ^ 2 / (8 * (n : ℝ)))
 
-/-- Chernoff tail bound (conditional on MomentSubGaussian).
-    BoundedIntegrability and ChernoffOptimisation are fully proved.
-    No sorry remains in this theorem. -/
+/-- The Chernoff tail estimate uses the supplied MGF bound at t = 4nε.
+    Boundedness and measurability give integrability. -/
 theorem chernoff_bad_event_le_delta {n : ℕ} (hn : 0 < n)
     (D : Measure Z) [IsProbabilityMeasure D]
     (empiricalRisk : (Fin n → Z) → ℝ)
@@ -206,7 +204,8 @@ theorem chernoff_bad_event_le_delta {n : ℕ} (hn : 0 < n)
     (hδ_pos : 0 < δ) (hδ_lt1 : δ < 1) (hkl_nn : 0 ≤ kl)
     (h_meas : Measurable empiricalRisk)
     (h_bounded : ∀ S : Fin n → Z, |expectedRisk - empiricalRisk S| ≤ 1)
-    (h_slack_pos : 0 < slack kl n δ) :
+    (h_slack_pos : 0 < slack kl n δ)
+    (h_moment : MomentSubGaussian D empiricalRisk expectedRisk) :
     ((Measure.pi (fun _ : Fin n => D)) (badEvent empiricalRisk expectedRisk kl δ)).toReal
     ≤ δ := by
   set μ : Measure (Fin n → Z) := Measure.pi (fun _ : Fin n => D)
@@ -248,7 +247,7 @@ theorem chernoff_bad_event_le_delta {n : ℕ} (hn : 0 < n)
   have hmgf :
       mgf (fun S => expectedRisk - empiricalRisk S) μ t ≤
       Real.exp (t ^ 2 / (8 * (n : ℝ))) :=
-    MomentSubGaussian hn D empiricalRisk expectedRisk h_meas h_bounded t
+    h_moment t
   have hge_le_exp :
       (μ {S | ε ≤ expectedRisk - empiricalRisk S}).toReal ≤
       Real.exp (-t * ε + t ^ 2 / (8 * (n : ℝ))) :=
@@ -307,14 +306,9 @@ theorem chernoff_bad_event_le_delta {n : ℕ} (hn : 0 < n)
       _ = δ := one_mul δ
   linarith [hbad_le_ge, hge_le_exp, hexp_le_delta]
 
-/-- **TH13 -- Governance Head PAC-Bayes Bound**
-    (Theorem, conditional on MomentSubGaussian; closes Section XII G5.)
-
-    Pr_{S ~ D^n}[ R(Q) <= Rhat_S(Q) + slack kl n delta ] >= 1 - delta.
-
-    Axiom: MomentSubGaussian (discharge route: Hoeffding + iIndepFun.mgf_sum).
-    No remaining sorrys.
-    Sources: McAllester (2003) ML 51(1); Catoni (2007) IMS LN 56. -/
+/-- With probability at least 1 − δ the supplied risk gap is at most
+    slack kl n δ. The conclusion is conditional on a proof of the moment
+    estimate for that gap, with no quantifier over posteriors. -/
 theorem th13_pacBayes_probabilistic_wrapper {n : ℕ} (hn : 0 < n)
     (D : Measure Z) [IsProbabilityMeasure D]
     (empiricalRisk : (Fin n → Z) → ℝ)
@@ -322,7 +316,8 @@ theorem th13_pacBayes_probabilistic_wrapper {n : ℕ} (hn : 0 < n)
     (hδ_pos : 0 < δ) (hδ_lt1 : δ < 1) (hkl_nn : 0 ≤ kl)
     (h_meas : Measurable empiricalRisk)
     (h_bounded : ∀ S : Fin n → Z, |expectedRisk - empiricalRisk S| ≤ 1)
-    (h_slack_pos : 0 < slack kl n δ) :
+    (h_slack_pos : 0 < slack kl n δ)
+    (h_moment : MomentSubGaussian D empiricalRisk expectedRisk) :
     ENNReal.ofReal (1 - δ) ≤
     (Measure.pi (fun _ : Fin n => D)) ((badEvent empiricalRisk expectedRisk kl δ)ᶜ) := by
   set μ : Measure (Fin n → Z) := Measure.pi (fun _ : Fin n => D)
@@ -332,7 +327,7 @@ theorem th13_pacBayes_probabilistic_wrapper {n : ℕ} (hn : 0 < n)
   have hbad_le_delta :
       (μ (badEvent empiricalRisk expectedRisk kl δ)).toReal ≤ δ :=
     chernoff_bad_event_le_delta hn D empiricalRisk expectedRisk kl δ
-      hδ_pos hδ_lt1 hkl_nn h_meas h_bounded h_slack_pos
+      hδ_pos hδ_lt1 hkl_nn h_meas h_bounded h_slack_pos h_moment
   rw [MeasureTheory.measure_compl hmeas_bad (measure_ne_top μ _), measure_univ]
   rw [ENNReal.ofReal_le_iff_le_toReal (ENNReal.sub_ne_top ENNReal.one_ne_top)]
   rw [ENNReal.toReal_sub_of_le prob_le_one ENNReal.one_ne_top]
@@ -349,6 +344,7 @@ theorem hoeffding_mgf_tail_bound {n : ℕ} (hn : 0 < n)
     (hε : 0 ≤ ε)
     (h_meas : Measurable empiricalRisk)
     (h_bounded : ∀ S : Fin n → Z, |expectedRisk - empiricalRisk S| ≤ 1)
+    (h_moment : MomentSubGaussian D empiricalRisk expectedRisk)
     (h_int : ∀ t : ℝ,
         Integrable (fun S : Fin n → Z =>
             Real.exp (t * (expectedRisk - empiricalRisk S)))
@@ -367,7 +363,7 @@ theorem hoeffding_mgf_tail_bound {n : ℕ} (hn : 0 < n)
     measure_ge_le_exp_mul_mgf ε ht_star_nn (h_int t_star)
   have hmgf :
       mgf excess μ t_star ≤ Real.exp (t_star ^ 2 / (8 * (n : ℝ))) :=
-    MomentSubGaussian hn D empiricalRisk expectedRisk h_meas h_bounded t_star
+    h_moment t_star
   have hcombined :
       (μ {S | ε ≤ excess S}).toReal ≤
       Real.exp (-t_star * ε + t_star ^ 2 / (8 * (n : ℝ))) :=
@@ -383,23 +379,30 @@ theorem hoeffding_mgf_tail_bound {n : ℕ} (hn : 0 < n)
     field_simp; ring
   linarith [hcombined.trans_eq hexp_eq]
 
+/-- One MGF evaluation at √(2n). A ψ₂ norm bound remains open. -/
 theorem sub_gaussian_implies_psi2_bound {n : ℕ} (hn : 0 < n)
     (D : Measure Z) [IsProbabilityMeasure D]
     (empiricalRisk : (Fin n → Z) → ℝ)
     (expectedRisk : ℝ)
     (h_meas : Measurable empiricalRisk)
-    (h_bounded : ∀ S : Fin n → Z, |expectedRisk - empiricalRisk S| ≤ 1) :
+    (h_bounded : ∀ S : Fin n → Z, |expectedRisk - empiricalRisk S| ≤ 1)
+    (h_moment : MomentSubGaussian D empiricalRisk expectedRisk) :
     let μ : Measure (Fin n → Z) := Measure.pi (fun _ : Fin n => D)
     let excess := fun S : Fin n → Z ↦ expectedRisk - empiricalRisk S
     let t_psi2 := Real.sqrt (2 * (n : ℝ))
     μ[fun S => Real.exp (t_psi2 * excess S)] ≤ Real.exp (1 / 4) := by
   intro μ excess t_psi2
-  have h_mgf := MomentSubGaussian hn D empiricalRisk expectedRisk h_meas h_bounded t_psi2
+  have h_mgf := h_moment t_psi2
   convert h_mgf using 2
   simp only [t_psi2]
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   rw [Real.sq_sqrt (by linarith)]
   field_simp; ring
+
+#print axioms chernoff_bad_event_le_delta
+#print axioms th13_pacBayes_probabilistic_wrapper
+#print axioms hoeffding_mgf_tail_bound
+#print axioms sub_gaussian_implies_psi2_bound
 
 end ProbabilisticWrapper
 

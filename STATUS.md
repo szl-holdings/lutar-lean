@@ -9,7 +9,7 @@
 |---|---|
 | 163 on 12 June 2026 | Historical Doctrine v11 snapshot above. |
 | [Sorry gate](.github/workflows/sorry-gate.yml) | `SORRY_BASELINE` is the maximum allowed by CI. The [scoreboard](SORRIES.md) records **48** on 28 December 2026 and separately reports three excluded proposal tokens. The old baseline of 67 is historical. |
-| [Lexical inventory](.github/data/lean_numbers.json) | The snapshot for `1463d3c3` on 28 December 2026 recorded 1,533 declarations, 24 unique declared axiom names and 249 occurrences in the `sorries_noncomment` field. |
+| [Lexical inventory](.github/data/lean_numbers.json) | The [snapshot for `1463d3c3`](https://github.com/szl-holdings/lutar-lean/blob/0629e96e037b1fc2700bbae7a2295942511502c9/.github/data/lean_numbers.json) on 28 December 2026 recorded 1,533 declarations, 24 unique declared axiom names and 249 occurrences in the `sorries_noncomment` field. |
 
 The [gate scanner](count_sorries.py) strips block and line comments before
 counting tokens and excludes the top-level `proposals/` mirror. It walks
@@ -20,12 +20,28 @@ For the current CI limit, read the workflow pin.
 
 ### Hoeffding tail bound
 
-[`hoeffding_mgf_tail_bound`](Lutar/PACBayes.lean#L393-L423) gives a
-one-sided bound conditional on the declared
-[`MomentSubGaussian` axiom](Lutar/PACBayes.lean#L233).
-A proof without `sorry` can still use this assumption. The Python helper
-`hoeffding_tail` computes a capped two-sided expression, which requires a
-separate correspondence argument.
+[TH13 and the one-sided Hoeffding tail](Lutar/PACBayes.lean) require
+a proof of `MomentSubGaussian D empiricalRisk expectedRisk`. The
+[earlier independent discharge](Lutar/PACBayes/PACBayes.lean) has the
+same requirement. Both modules now define this as a proposition.
+The prior axiom admitted a constant unit gap. At n = t = 1, it implied
+exp(1) ≤ exp(1/8). The maintained module refutes that instance in
+`constant_one_gap_fails_moment_bound`.
+
+The MGF estimate scales as exp(t²/(8n)). A standard way to justify it is
+to average n independent losses in [0,1] and center at their expectation.
+Callers must supply the estimate. The underlying risk statistic in TH13
+is fixed and `kl` is a nonnegative scalar. The full PAC-Bayes result
+requires simultaneous control over posteriors Q with KL(Q‖P) on
+hypotheses and a prior P independent of the sample. See
+[Maurer (2004), Theorem 5](https://arxiv.org/pdf/cs/0411099#page=7)
+and apply binary Pinsker for the square-root form (n ≥ 8).
+
+`hoeffding_mgf_tail_bound` bounds the upper tail of the signed gap.
+The capped two-sided expression in the formula atlas requires a second
+tail and a union bound. The historical name
+`sub_gaussian_implies_psi2_bound` denotes one MGF evaluation at √(2n).
+A ψ₂ norm estimate would require an exponential moment of the squared gap.
 
 ---
 
