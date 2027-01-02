@@ -238,6 +238,7 @@ import Lutar.Wave8.LambdaMono
 --   IF2 robust-declassification non-interference soundness.
 import Lutar.Wave9.Gershgorin
 import Lutar.Wave9.Merkle
+import Lutar.Wave9.MerkleConsistency
 import Lutar.Wave9.Ville
 import Lutar.Wave9.Menger
 import Lutar.Wave9.CovarianceIntersection
@@ -297,6 +298,7 @@ import Lutar.Wave13.Sweep
 -- Counted under EXPERIMENTAL_SCOPES (Lutar/Wave14/) in .github/scripts/lean_numbers.py.
 import Lutar.Wave14.LeibnizRemainder
 import Lutar.Wave14.ReedSolomonDistance
+import Lutar.Wave14.ReedSolomonRecovery
 import Lutar.Wave14.VCGEfficiency
 import Lutar.Wave14.LogSumInequality
 -- Wave15 frontier pack (wave15-frontier) — additive, EXPERIMENTAL, NOT folded into the
