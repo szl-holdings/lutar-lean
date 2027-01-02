@@ -1,14 +1,14 @@
 {
   "schema": "szl.lean_numbers/v1",
   "repo": "szl-holdings/lutar-lean",
-  "ref": "claude/tender-ride-xy2jj2",
-  "sha": "1463d3c352eefdafb427eb0ecb6986c29d80d050",
-  "measured_at_utc": "2026-12-28T21:47:10Z",
+  "ref": "fix/schur-doubly-stochastic-20270102",
+  "sha": "ec9ae0c94784f8a60726ab2deee566fb3983b6f4",
+  "measured_at_utc": "2027-01-02T14:56:28Z",
   "method": "see .github/scripts/lean_numbers.py docstring (fixed grep-equivalent regexes)",
   "numbers": {
-    "declarations": 1533,
-    "axioms_raw": 25,
-    "axioms_unique": 24,
+    "declarations": 1536,
+    "axioms_raw": 24,
+    "axioms_unique": 23,
     "axiom_names": [
       "A6'_block_consistent",
       "CrystalIsometryClass",
@@ -22,7 +22,6 @@
       "domain_separation",
       "gleason_length_mod_8",
       "klDivergence_nonneg",
-      "lambda_schur_concave_n_axis",
       "lambda_stationary_unique",
       "leaf_collision_resistant",
       "node_collision_resistant",
@@ -35,9 +34,9 @@
       "sha256",
       "sha256_collision_resistant"
     ],
-    "sorries_raw": 300,
-    "sorries_noncomment": 249,
+    "sorries_raw": 299,
+    "sorries_noncomment": 248,
     "sorries_putnam": 48,
-    "sorries_baseline": 252
+    "sorries_baseline": 251
   }
 }

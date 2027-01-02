@@ -61,7 +61,7 @@ import Lutar.QEC.ShorReceiptCode
 import Lutar.QEC.CSSBridge
 import Lutar.QEC.KitaevSurface
 import Lutar.Correlator.MatchedFilter
--- v17 Gleason + Schur modules (§XVII open obligations)
+-- v17 Schur-concavity via doubly stochastic averaging and the Gleason modules
 import Lutar.Lambda.SchurConcave
 import Lutar.Gates.Adinkra
 import Lutar.Gates.GleasonMod8
