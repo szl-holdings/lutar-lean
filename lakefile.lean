@@ -153,3 +153,9 @@ lean_lib «MindmeldInterconnect» where
 @[default_target]
 lean_lib «LipInterconnect» where
   roots := #[`LipInterconnect]
+
+-- Independent, read-only audit of the paper-facing dependency sets.
+-- Includes no new declarations in Lutar and no historical hash gate.
+@[default_target]
+lean_lib «PublicationAxiomAudit» where
+  roots := #[`PublicationAxiomAudit]
